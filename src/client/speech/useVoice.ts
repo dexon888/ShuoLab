@@ -7,7 +7,7 @@ import { AzureSpeechEngine, speakWithDeviceVoice } from "./azure-engine";
 import { FakeSpeechEngine } from "./fake-engine";
 import { SpeechTokenSource } from "./token";
 import { startLocalRecording, type LocalRecording } from "./local-recording";
-import { SpeechFailure, type RecognitionOutcome, type SpeechEngine, type SpeechFailureKind, type AssessmentOutcome } from "./types";
+import { SpeechFailure, type RecognitionOutcome, type SpeechEngine, type SpeechFailureKind, type AssessmentOutcome, type NarrationOutcome } from "./types";
 
 export interface SpeechEnvironment {
   /** Whether this browser can record at all: a secure page with microphone access. */
@@ -169,6 +169,39 @@ export function useVoice(sessionId: string | null, rate: number) {
     [ready, report],
   );
 
+  /**
+   * Listens continuously for up to `maxSeconds` (FR-040); `stop()` ends it
+   * early and keeps what was heard. Refused when this month's recognition
+   * allowance has less than `maxSeconds` left. Null when nothing was heard.
+   */
+  const narrate = useCallback(
+    async (maxSeconds: number): Promise<Extract<NarrationOutcome, { kind: "narrated" }> | null> => {
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+      setState((s) => ({ ...s, phase: "starting", problem: null, speakingTurnId: null, deviceVoiceOffer: null }));
+      try {
+        const { token, engine } = await ready();
+        const left = token.allowance.recognitionLimitSeconds - token.allowance.recognitionSeconds;
+        if (!token.allowance.recognitionAvailable || (engine.real && left < maxSeconds)) {
+          setState((s) => ({ ...s, phase: "idle", problem: { kind: "server", message: "Not enough of this month's free speech recognition is left for this. Try a shorter one.", retryable: false } }));
+          return null;
+        }
+        setState((s) => ({ ...s, phase: "listening" }));
+        const outcome = await engine.narrate(controller.signal, maxSeconds);
+        if (engine.real) void report({ kind: "recognition", audioSeconds: Math.ceil(outcome.audioSeconds) });
+        setState((s) => ({ ...s, phase: "idle", problem: outcome.kind === "no-speech" ? { kind: "no-speech" } : null }));
+        return outcome.kind === "narrated" ? outcome : null;
+      } catch (error) {
+        setState((s) => ({ ...s, phase: "idle", problem: problemFrom(error) }));
+        return null;
+      } finally {
+        if (abortRef.current === controller) abortRef.current = null;
+      }
+    },
+    [ready, report],
+  );
+
   /** Listens for one utterance. Returns null when nothing usable was heard. */
   const listen = useCallback(async (): Promise<RecognitionOutcome | null> => {
     abortRef.current?.abort();
@@ -303,5 +336,5 @@ export function useVoice(sessionId: string | null, rate: number) {
   const reveal = useCallback((turnId: string) => recordEvent(turnId, "revealed"), [recordEvent]);
   const clearProblem = useCallback(() => setState((s) => ({ ...s, problem: null, deviceVoiceOffer: null })), []);
 
-  return { state, canRecord: env.canRecord(), listen, assess, speak, speakText, speakCached, speakOnDevice, speakTextOnDevice, stop, reveal, clearProblem };
+  return { state, canRecord: env.canRecord(), listen, assess, narrate, speak, speakText, speakCached, speakOnDevice, speakTextOnDevice, stop, reveal, clearProblem };
 }

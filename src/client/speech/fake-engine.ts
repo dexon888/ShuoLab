@@ -5,7 +5,8 @@
  *
  * Browser tests can script what it "hears" through `window.__shuolabFakeSpeech`.
  */
-import { SpeechFailure, type AssessmentOutcome, type RecognitionOutcome, type SpeakOptions, type SpeakOutcome, type SpeechEngine, type SpeechFailureKind } from "./types";
+import { fakeTimedWords } from "../../shared/fluency";
+import { SpeechFailure, type AssessmentOutcome, type NarrationOutcome, type RecognitionOutcome, type SpeakOptions, type SpeakOutcome, type SpeechEngine, type SpeechFailureKind } from "./types";
 
 export interface FakeRecognition {
   text?: string;
@@ -19,6 +20,8 @@ export interface FakeSpeechScript {
   recognitions?: FakeRecognition[];
   /** Scores for scripted pronunciation attempts, in order; otherwise every character scores 85. */
   assessments?: { accuracy: number; weak?: string[] }[];
+  /** What scripted narrations "say", in order; `afterMs` ends one early, as if the learner stopped. */
+  narrations?: { text: string; afterMs?: number }[];
   /** Every text the stand-in was asked to speak, for tests to read. */
   spoken?: string[];
 }
@@ -30,6 +33,8 @@ declare global {
 }
 
 export const FAKE_TRANSCRIPT = "你好，我想练习说中文。";
+export const FAKE_NARRATION = "我今天早上七点起床，然后吃了早饭，我喝了一杯茶。";
+
 
 function wait(ms: number, signal: AbortSignal): Promise<boolean> {
   return new Promise((resolve) => {
@@ -61,6 +66,16 @@ export class FakeSpeechEngine implements SpeechEngine {
       confidence: next?.confidence === undefined ? 0.92 : next.confidence,
       audioSeconds: next?.seconds ?? 2.4,
     };
+  }
+
+  async narrate(signal: AbortSignal, maxSeconds: number): Promise<NarrationOutcome> {
+    const next = typeof window === "undefined" ? undefined : window.__shuolabFakeSpeech?.narrations?.shift();
+    const started = Date.now();
+    await wait(Math.min(maxSeconds * 1000, next?.afterMs ?? maxSeconds * 1000), signal);
+    const text = next?.text ?? FAKE_NARRATION;
+    const words = fakeTimedWords(text);
+    const audioSeconds = (Date.now() - started) / 1000;
+    return words.length > 0 ? { kind: "narrated", transcript: text, words, audioSeconds } : { kind: "no-speech", audioSeconds };
   }
 
   async assess(referenceText: string, signal: AbortSignal): Promise<AssessmentOutcome> {

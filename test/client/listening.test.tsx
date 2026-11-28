@@ -101,6 +101,9 @@ function state(listening: ListeningExercise | null = null, status: SessionDetail
 }
 
 class TestEngine implements SpeechEngine {
+  async narrate(): Promise<{ kind: "no-speech"; audioSeconds: number }> {
+    return { kind: "no-speech", audioSeconds: 0 };
+  }
   async assess(): Promise<{ kind: "cancelled" }> {
     return { kind: "cancelled" };
   }

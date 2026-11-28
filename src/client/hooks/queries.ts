@@ -25,6 +25,7 @@ import { planResponseSchema, sessionListResponseSchema, type PlanRequest } from 
 import { monthlyUsageResponseSchema, turnResponseSchema, type SourceMode } from "../../shared/tutor";
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from "../lib/api";
 import { pronunciationSummarySchema, type PronunciationAttemptRequest } from "../../shared/pronunciation";
+import { fluencyAttemptSchema, fluencySummarySchema, type FluencyAttemptRequest } from "../../shared/fluency";
 
 export function useMe() {
   return useQuery({ queryKey: ["me"], queryFn: () => apiGet("/me", meResponseSchema) });
@@ -547,5 +548,17 @@ export function useRecordPronunciation() {
   return useMutation({
     mutationFn: (body: PronunciationAttemptRequest) => apiPost("/pronunciation/attempts", body, z.object({ id: z.string() })),
     onSuccess: () => void client.invalidateQueries({ queryKey: ["pronunciation"] }),
+  });
+}
+
+export function useFluency() {
+  return useQuery({ queryKey: ["fluency"], queryFn: () => apiGet("/fluency", fluencySummarySchema) });
+}
+
+export function useRecordFluency() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: FluencyAttemptRequest) => apiPost("/fluency/attempts", body, z.object({ attempt: fluencyAttemptSchema })),
+    onSuccess: () => void client.invalidateQueries({ queryKey: ["fluency"] }),
   });
 }

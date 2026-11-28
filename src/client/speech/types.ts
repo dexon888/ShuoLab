@@ -1,3 +1,4 @@
+import type { TimedWord } from "../../shared/fluency";
 import type { AssessedWord, AssessmentScores } from "../../shared/pronunciation";
 /** What one tap of "Speak" produced. */
 export type RecognitionOutcome =
@@ -17,6 +18,11 @@ export type AssessmentOutcome =
   | { kind: "assessed"; scores: AssessmentScores; words: AssessedWord[]; recognized: string; audioSeconds: number }
   | { kind: "no-speech"; audioSeconds: number }
   | { kind: "cancelled" };
+
+/** What a stretch of continuous speech produced (FR-040). */
+export type NarrationOutcome =
+  | { kind: "narrated"; transcript: string; words: TimedWord[]; audioSeconds: number }
+  | { kind: "no-speech"; audioSeconds: number };
 
 export interface SpeakOutcome {
   /** Characters sent for synthesis, for the free-tier count. */
@@ -72,6 +78,11 @@ export interface SpeechEngine {
   synthesize(text: string, rate: number, options?: SpeakOptions): Promise<{ audio: ArrayBuffer; characters: number }>;
   /** Listens to the learner read `referenceText` and scores their pronunciation. Abort to cancel. */
   assess(referenceText: string, signal: AbortSignal): Promise<AssessmentOutcome>;
+  /**
+   * Listens continuously, with word timings, until `signal` aborts or
+   * `maxSeconds` pass. Aborting finishes: what was heard so far is returned.
+   */
+  narrate(signal: AbortSignal, maxSeconds: number): Promise<NarrationOutcome>;
 }
 
 export interface SpeakOptions {
