@@ -75,11 +75,26 @@ describe("model output contract (SPEC §6.4)", () => {
     ["a missing field", JSON.stringify({ spoken_reply_zh: "你好吗？" }), "schema"],
     ["an extra field", JSON.stringify({ ...output(), hsk_level: 2 }), "schema"],
     ["an overlong reply", JSON.stringify(output({ spoken_reply_zh: "好".repeat(401) })), "schema"],
-    ["more than three corrections", JSON.stringify(output({ semantic_feedback: { understood_intent: true, encouragement_zh: null, corrections: Array.from({ length: 4 }, () => ({ original: "我去了", corrected: "我去过", note_en: null })) } })), "schema"],
     ["an English-only reply", JSON.stringify(output({ spoken_reply_zh: "What do you like to do on weekends?" })), "not_mandarin"],
     ["a mostly English reply", JSON.stringify(output({ spoken_reply_zh: "好 let us talk about your weekend plans today" })), "not_mandarin"],
   ])("rejects %s", (_name, text, reason) => {
     expect(parseTutorOutput(text)).toEqual({ ok: false, reason });
+  });
+
+  it("keeps a reply with too many corrections, with the first three that can be shown (play-test fix)", () => {
+    const corrections = [
+      { original: "一个照片", corrected: "一张照片", note_en: "Photos take 张." },
+      { original: "", corrected: "空的", note_en: null },
+      { original: "两孩子", corrected: "两个孩子", note_en: "x".repeat(400) },
+      { original: "比我很老", corrected: "比我老", note_en: null },
+      { original: "我起床了早", corrected: "我起得早", note_en: null },
+    ];
+    const parsed = parseTutorOutput(JSON.stringify(output({ semantic_feedback: { understood_intent: true, encouragement_zh: "很好！".repeat(30), corrections } })));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.output.semantic_feedback.corrections.map((c) => c.original)).toEqual(["一个照片", "两孩子", "比我很老"]);
+    expect([...(parsed.output.semantic_feedback.corrections[1]?.note_en ?? "")]).toHaveLength(300);
+    expect([...(parsed.output.semantic_feedback.encouragement_zh ?? "")]).toHaveLength(80);
   });
 
   it("allows a Mandarin reply that quotes a Latin word", () => {

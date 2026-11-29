@@ -975,3 +975,18 @@ from it, which needs no time zone and can't skip or repeat a day, and the
 date formatter is built once per zone. On its own the summary now answers in
 about 30 ms; under the full browser test run its 95th percentile went from
 640 ms (failing PERF-01's 500 ms) to 224 ms.
+
+## 138. Model output is trimmed to the app's limits, not rejected for them
+
+The providers enforce the JSON shape while generating but not every limit the
+app's validator holds (at most three corrections, an 80-character
+encouragement, a few referenced ids, three answer options). In the play-test
+the tutor fell back to a prepared reply on half the turns of two learners,
+mostly on the turns with the most mistakes, because the reply listed more
+corrections than the app keeps. Each failure was billed twice. Extra list
+items and overlong side text (pinyin, English, notes) are now trimmed before
+validation, keeping the first corrections that are complete; the Chinese the
+learner sees, and answers that point at a dropped option, are still checked
+strictly. The task check's evidence quote is cut without an ellipsis so it
+stays an exact copy. Prepared readings are labelled, as prepared listening
+already was.

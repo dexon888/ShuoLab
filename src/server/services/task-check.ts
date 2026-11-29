@@ -1,6 +1,7 @@
 /**
  * Task checks (SPEC §6.1, FR-030) and flags on unverified rows (FR-031).
  */
+import { fitOutput } from "../../shared/model-output";
 import type { D1Database } from "@cloudflare/workers-types";
 import { localStudyDate } from "../../shared/session";
 import {
@@ -156,7 +157,9 @@ export async function checkTask(d1: D1Database, provider: TutorProvider, session
     }
     let parsed: TaskCheckOutput | null;
     try {
-      const r = taskCheckOutputSchema.safeParse(JSON.parse(result.text ?? "null"));
+      const r = taskCheckOutputSchema.safeParse(
+        fitOutput(JSON.parse(result.text ?? "null"), { fields: { criteria: { list: 3, each: { fields: { label_en: { text: 160 }, evidence_quote: { text: 200, plain: true } } } } } }),
+      );
       parsed = r.success ? r.data : null;
     } catch {
       parsed = null;

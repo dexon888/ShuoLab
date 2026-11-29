@@ -4,6 +4,7 @@
  * last one as a series. Questions come before the translation; reading time
  * is logged as input. Metered with the session's other model calls.
  */
+import { LINE_FIT, QUESTION_FIT, fitOutput } from "../../shared/model-output";
 import type { D1Database } from "@cloudflare/workers-types";
 import { coverage, coverageTarget, segment } from "../../shared/coverage";
 import { isHskBand, type HskBand } from "../../shared/curriculum";
@@ -211,7 +212,9 @@ export async function createStory(
     }
     let output: StoryOutput | null;
     try {
-      const parsed = storyOutputSchema.safeParse(JSON.parse(result.text ?? "null"));
+      const parsed = storyOutputSchema.safeParse(
+        fitOutput(JSON.parse(result.text ?? "null"), { fields: { title_en: { text: 80 }, lines: { list: 14, each: LINE_FIT }, questions: { list: 3, each: QUESTION_FIT } } }),
+      );
       output = parsed.success ? parsed.data : null;
     } catch {
       output = null;
