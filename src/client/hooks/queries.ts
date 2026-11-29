@@ -26,6 +26,7 @@ import { monthlyUsageResponseSchema, turnResponseSchema, type SourceMode } from 
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from "../lib/api";
 import { pronunciationSummarySchema, type PronunciationAttemptRequest } from "../../shared/pronunciation";
 import { fluencyAttemptSchema, fluencySummarySchema, type FluencyAttemptRequest } from "../../shared/fluency";
+import { characterInfoSchema, characterListSchema, drillSchema } from "../../shared/characters";
 import { analysisSchema, inputEntrySchema, inputLogResponseSchema, minedListSchema, mineResponseSchema, type InputLogRequest } from "../../shared/bridge";
 
 export function useMe() {
@@ -607,5 +608,27 @@ export function useDeleteInput() {
       void client.invalidateQueries({ queryKey: ["bridge", "input"] });
       void client.invalidateQueries({ queryKey: ["progress"] });
     },
+  });
+}
+
+/** Syllabus characters by use (FR-041); `shown` grows with "Show more". */
+export function useCharacters(shown: number) {
+  return useQuery({ queryKey: ["characters", "list", shown], queryFn: () => apiGet(`/characters?limit=${Math.min(shown, 200)}&offset=0`, characterListSchema), placeholderData: (prev) => prev });
+}
+
+export function useCharacter(char: string) {
+  return useQuery({ queryKey: ["characters", "one", char], queryFn: () => apiGet(`/characters/${encodeURIComponent(char)}`, characterInfoSchema) });
+}
+
+/** Fetched on request: each fetch is a new set of questions. */
+export function useCharacterDrill() {
+  return useQuery({ queryKey: ["characters", "drill"], queryFn: () => apiGet("/characters/drill", drillSchema), enabled: false, gcTime: 0 });
+}
+
+export function useRecordDrill() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (answers: { word: string; answer: string; chosen: string }[]) => apiPost("/characters/drill", { answers }, z.object({ recorded: z.number(), correct: z.number() })),
+    onSuccess: () => void client.invalidateQueries({ queryKey: ["progress"] }),
   });
 }

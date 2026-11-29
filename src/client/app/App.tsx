@@ -13,6 +13,7 @@ import { ProgressPage } from "../pages/ProgressPage";
 import { TestPage, TestsPage } from "../pages/TestsPage";
 import { FluencyPage } from "../pages/FluencyPage";
 import { BridgePage } from "../pages/BridgePage";
+import { CharacterPage, CharactersPage } from "../pages/CharactersPage";
 import { StartPage, StartUnitPage } from "../pages/StartPage";
 import { StoriesPage, StoryPage } from "../pages/StoriesPage";
 import { ReviewPage } from "../pages/ReviewPage";
@@ -55,6 +56,8 @@ export function AppRoutes() {
         <Route path="stories/:storyId" element={<StoryPage />} />
         <Route path="fluency" element={<FluencyPage />} />
         <Route path="bridge" element={<BridgePage />} />
+        <Route path="characters" element={<CharactersPage />} />
+        <Route path="characters/:char" element={<CharacterPage />} />
         <Route path="tests" element={<TestsPage />} />
         <Route path="tests/:testId" element={<TestPage />} />
         <Route path="settings" element={<SettingsPage />} />

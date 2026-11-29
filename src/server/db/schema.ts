@@ -707,3 +707,25 @@ export const inputLog = sqliteTable(
   },
   (t) => [index("input_log_day_idx").on(t.day), check("input_log_kind_check", sql`${t.kind} IN ('listening','reading')`)],
 );
+
+/**
+ * Character components (FR-041), reference data from Make Me a Hanzi
+ * (LGPL-3.0), imported by the owner with `pnpm components:import`. Not HSK
+ * content and not owner data: deleting the owner's data leaves it.
+ */
+export const characterComponents = sqliteTable(
+  "character_components",
+  {
+    character: text("character").primaryKey(),
+    pinyinJson: text("pinyin_json").notNull(),
+    decomposition: text("decomposition").notNull(),
+    componentsJson: text("components_json").notNull(),
+    radical: text("radical").notNull(),
+    etymologyType: text("etymology_type"),
+    hint: text("hint"),
+    phonetic: text("phonetic"),
+    semantic: text("semantic"),
+    sourceSha256: text("source_sha256").notNull(),
+  },
+  (t) => [index("character_components_phonetic_idx").on(t.phonetic)],
+);

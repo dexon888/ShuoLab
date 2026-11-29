@@ -25,6 +25,7 @@
     "curriculum:import": "tsx scripts/import-curriculum.ts",
     "curriculum:import-sections": "tsx scripts/import-syllabus-sections.ts",
     "dictionary:import": "tsx scripts/import-dictionary.ts",
+    "components:import": "tsx scripts/import-components.ts",
     "colloquial:import": "tsx scripts/import-colloquial.ts",
     "curriculum:verify": "tsx scripts/verify-curriculum.ts",
     "seed:dev": "tsx scripts/seed-dev-fixtures.ts",

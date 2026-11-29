@@ -14,6 +14,7 @@ import { createStoryRoutes } from "./routes/stories";
 import { pronunciationRoutes } from "./routes/pronunciation";
 import { fluencyRoutes } from "./routes/fluency";
 import { bridgeRoutes } from "./routes/bridge";
+import { characterRoutes } from "./routes/characters";
 import { reviewRoutes } from "./routes/reviews";
 import { createSessionRoutes, type SessionRouteDeps } from "./routes/sessions";
 import { settingsRoutes } from "./routes/settings";
@@ -90,6 +91,7 @@ export function createApp(deps: AppDeps = {}) {
   api.route("/pronunciation", pronunciationRoutes);
   api.route("/fluency", fluencyRoutes);
   api.route("/bridge", bridgeRoutes);
+  api.route("/characters", characterRoutes);
   api.route("/export", exportRoutes);
   api.route("/my-data", myDataRoutes);
   // This app's own estimate of the month's spending; not a provider bill.

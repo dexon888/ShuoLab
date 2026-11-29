@@ -174,3 +174,19 @@ test.describe("colloquial track (FR-017)", () => {
     expect(colloquial.total).toBe(12);
   });
 });
+
+test("characters: by use, then one character, with component data not imported (FR-041)", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto("/curriculum");
+  await page.getByRole("link", { name: "Characters by use" }).click();
+  await expect(page).toHaveURL(/\/characters$/);
+  const byUse = page.getByRole("region", { name: "By use" });
+  await expect(byUse.getByText(/characters in syllabus words; you have met/)).toBeVisible();
+  await expect(byUse.getByText(/Component data isn't imported/)).toBeVisible();
+  await byUse.getByRole("link", { name: "样", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("样");
+  await expect(page.getByRole("region", { name: "In the syllabus" })).toContainText(/Used in [\d,]+ syllabus words/);
+  await expect(page.getByRole("region", { name: "What it's made of" })).toContainText("Component data isn't imported");
+  await expectNoSidewaysScroll(page, "a character page");
+  expect(errors).toEqual([]);
+});

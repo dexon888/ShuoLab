@@ -173,6 +173,17 @@ export function CurriculumPage() {
                 </p>
               ) : null}
             </Section>
+            <Section title="Character system">
+              <p>
+                <Link to="/characters" className="font-medium text-cobalt underline">
+                  Characters by use
+                </Link>
+              </p>
+              <p className="mt-1 text-mist">
+                Every character of the syllabus words, the most used first, with its parts, the characters sharing its
+                sound part, and a drill on characters that sound the same.
+              </p>
+            </Section>
             <Section title="Outside the syllabus">
               <p>
                 <Link to="/curriculum/colloquial" className="font-medium text-cobalt underline">
