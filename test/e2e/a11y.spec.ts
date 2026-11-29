@@ -16,6 +16,7 @@ const PAGES: [string, RegExp][] = [
   ["/start", /Start here/],
   ["/stories", /Stories/],
   ["/fluency", /Speaking fluency/],
+  ["/bridge", /Real Mandarin/],
   ["/start/tones", /The four tones/],
   ["/settings", /Settings/],
   ["/no-such-page", /Page not found/],

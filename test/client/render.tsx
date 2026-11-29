@@ -53,6 +53,7 @@ export function emptyProgress(days = 7, over: Partial<ProgressSummary> = {}): Pr
     skillBalance: SKILLS.map((skill) => ({ skill, attempts: 0, successes: 0 })),
     meaningfulDays: { count: 0, dates: [] },
     inputMinutes: 0,
+    outsideMinutes: 0,
     ...over,
   };
 }

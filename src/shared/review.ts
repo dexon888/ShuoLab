@@ -168,6 +168,8 @@ export const reviewCardSchema = z.object({
     words: z.array(z.object({ hanzi: z.string(), pinyin: z.string().nullable() })).default([]),
     /** True when the item comes from an unverified source (SPEC §2.5). */
     unverified: z.boolean().default(false),
+    /** A sentence from outside the app it was added with (FR-042). */
+    context: z.string().nullable().default(null),
   }),
   state: z.enum(CARD_STATES),
   dueAt: isoSchema,

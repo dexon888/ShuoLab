@@ -19,6 +19,8 @@ const TABLE_LABELS: Readonly<Record<OwnerTable, string>> = {
   stories: "Stories",
   pronunciation_attempts: "Shadowing scores",
   fluency_attempts: "Retellings and narrations",
+  mined_sentences: "Sentences added from outside",
+  input_log: "Outside listening and reading",
   conversation_turns: "Conversation turns",
   listening_exercises: "Listening exercises",
   review_cards: "Review cards",

@@ -908,3 +908,21 @@ A solo learner early on rarely has four minutes of material, so the rounds
 are scaled to two minutes, ninety seconds and one minute, keeping the shape.
 Continuous recognition is capped at 120 seconds per attempt to bound the
 free-tier minutes it uses.
+
+## 131. Pasted text is analysed, not kept; only chosen sentences are
+
+Real material is usually someone else's copyright, so the analysis runs on
+the request and stores nothing. When the owner adds a word, only that one
+sentence (at most 200 characters) and the source they typed are kept, as a
+personal study note, and they are part of export and delete-all. Cards
+still follow the syllabus: a mined word gets the same two recognition cards
+as a word met in a session, so mastery and coverage stay comparable, and
+characters outside the syllabus are listed but can't become cards until a
+frequency track beyond HSK exists (Phase 8).
+
+## 132. Outside input is self-reported, and shown apart
+
+Minutes of podcasts, shows or reading outside the app can't be checked, so
+they are shown separately from the app's own story minutes and never feed
+mastery or coverage. A day in the future is refused; an entry can be
+removed to correct a mistake.

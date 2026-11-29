@@ -243,6 +243,15 @@ WHERE si.session_id = ?1 AND si.item_type IN ('grammar','character') ORDER BY si
   return results.slice(0, inserts.length).reduce((n, r) => n + (r.meta.changes ?? 0), 0);
 }
 
+/** Gives vocabulary items their recognition cards, due now, and makes them introduced (FR-042). Returns cards made. */
+export async function introduceWords(d1: D1Database, itemIds: readonly string[], now: Date = new Date()): Promise<number> {
+  if (itemIds.length === 0) return 0;
+  const at = now.toISOString();
+  const { inserts, introductions } = cardStatements(d1, itemIds.map((id) => ({ id, templates: templatesFor("vocab", null) })), at, at, at, now);
+  const results = await d1.batch([...inserts, ...introductions]);
+  return results.slice(0, inserts.length).reduce((n, r) => n + (r.meta.changes ?? 0), 0);
+}
+
 /**
  * SPEC §2.5 rule 7: what a summary corrected comes back first. The session's
  * words found in a correction, and grammar points whose pattern is in the
@@ -319,6 +328,7 @@ interface CardRow {
   metadata_json: string | null;
   words_json: string | null;
   verified_sources: number;
+  context: string | null;
 }
 
 const CARD_SELECT = `SELECT rc.id, rc.template, rc.skill, rc.fsrs_state_json, rc.due_at, rc.updated_at, rc.curriculum_item_id,
@@ -326,7 +336,8 @@ const CARD_SELECT = `SELECT rc.id, rc.template, rc.skill, rc.fsrs_state_json, rc
   (SELECT json_group_array(json_object('hanzi', w.hanzi, 'pinyin', w.pinyin)) FROM (
      SELECT DISTINCT v.hanzi, v.pinyin FROM session_targets st2 JOIN curriculum_items v ON v.id = st2.curriculum_item_id
      WHERE ci.item_type = 'character' AND st2.role <> 'stretch' AND instr(v.hanzi, ci.hanzi) > 0 LIMIT 3) w) AS words_json,
-  (SELECT COUNT(*) FROM source_manifests sm WHERE sm.edition_id = ci.edition_id AND sm.dataset_kind = ci.item_type AND sm.verification_status = 'verified') AS verified_sources
+  (SELECT COUNT(*) FROM source_manifests sm WHERE sm.edition_id = ci.edition_id AND sm.dataset_kind = ci.item_type AND sm.verification_status = 'verified') AS verified_sources,
+  (SELECT m.sentence FROM mined_sentences m WHERE m.curriculum_item_id = ci.id ORDER BY m.created_at DESC LIMIT 1) AS context
 FROM review_cards rc
 JOIN curriculum_items ci ON ci.id = rc.curriculum_item_id
 LEFT JOIN mastery_states ms ON ms.owner_id = rc.owner_id AND ms.curriculum_item_id = rc.curriculum_item_id AND ms.skill = rc.skill`;
@@ -369,6 +380,7 @@ function toView(row: CardRow, now: Date): ReviewCard {
       details: parseItemDetails(row.item_type as ItemType, row.metadata_json),
       example: exampleOf(row),
       words: wordsOf(row.words_json),
+      context: row.context,
       unverified: row.item_type !== "vocab" && row.verified_sources === 0,
     },
     state: CARD_STATES[card.state] ?? "new",

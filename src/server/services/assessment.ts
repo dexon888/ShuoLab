@@ -311,7 +311,7 @@ async function activeEdition(d1: D1Database): Promise<string> {
 }
 
 /** The first sense of a sourced meaning, or null. */
-const MEANING_SQL = `CASE WHEN ci.definition IS NOT NULL AND ci.definition_provenance IS NOT NULL
+export const MEANING_SQL = `CASE WHEN ci.definition IS NOT NULL AND ci.definition_provenance IS NOT NULL
   THEN trim(substr(ci.definition, 1, CASE WHEN instr(ci.definition, ';') > 0 THEN instr(ci.definition, ';') - 1 ELSE 60 END)) END AS meaning`;
 
 async function pools(d1: D1Database, editionId: string, band: HskBand, kind: AssessmentKind): Promise<TestPools> {

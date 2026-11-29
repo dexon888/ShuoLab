@@ -25,6 +25,8 @@ export const OWNER_TABLES = [
   "stories",
   "pronunciation_attempts",
   "fluency_attempts",
+  "mined_sentences",
+  "input_log",
   "conversation_turns",
   "listening_exercises",
   "review_cards",

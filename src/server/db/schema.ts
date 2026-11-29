@@ -675,3 +675,35 @@ export const fluencyAttempts = sqliteTable(
     check("fluency_attempts_kind_check", sql`${t.kind} IN ('retell','narration')`),
   ],
 );
+
+/**
+ * Sentences from outside the app that a syllabus word was added to review
+ * with (FR-042). Short excerpts the owner chose; the pasted text is not kept.
+ */
+export const minedSentences = sqliteTable(
+  "mined_sentences",
+  {
+    id: text("id").primaryKey(),
+    curriculumItemId: text("curriculum_item_id")
+      .notNull()
+      .references(() => curriculumItems.id, { onDelete: "cascade" }),
+    sentence: text("sentence").notNull(),
+    source: text("source").notNull(),
+    createdAt: text("created_at").notNull(),
+  },
+  (t) => [index("mined_sentences_item_idx").on(t.curriculumItemId, t.createdAt)],
+);
+
+/** Listening and reading done outside the app, as the owner logged it (FR-042). */
+export const inputLog = sqliteTable(
+  "input_log",
+  {
+    id: text("id").primaryKey(),
+    kind: text("kind").notNull(),
+    minutes: integer("minutes").notNull(),
+    source: text("source").notNull(),
+    day: text("day").notNull(),
+    createdAt: text("created_at").notNull(),
+  },
+  (t) => [index("input_log_day_idx").on(t.day), check("input_log_kind_check", sql`${t.kind} IN ('listening','reading')`)],
+);
