@@ -11,6 +11,7 @@ import { NotFoundPage } from "../pages/NotFoundPage";
 import { OnboardingPage } from "../pages/OnboardingPage";
 import { ProgressPage } from "../pages/ProgressPage";
 import { TestPage, TestsPage } from "../pages/TestsPage";
+import { FluencyPage } from "../pages/FluencyPage";
 import { StartPage, StartUnitPage } from "../pages/StartPage";
 import { StoriesPage, StoryPage } from "../pages/StoriesPage";
 import { ReviewPage } from "../pages/ReviewPage";
@@ -51,6 +52,7 @@ export function AppRoutes() {
         <Route path="start/:unitId" element={<StartUnitPage />} />
         <Route path="stories" element={<StoriesPage />} />
         <Route path="stories/:storyId" element={<StoryPage />} />
+        <Route path="fluency" element={<FluencyPage />} />
         <Route path="tests" element={<TestsPage />} />
         <Route path="tests/:testId" element={<TestPage />} />
         <Route path="settings" element={<SettingsPage />} />

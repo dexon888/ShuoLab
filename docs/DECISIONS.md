@@ -888,3 +888,23 @@ Each voice component used to fetch its own Azure token, so moving through a
 lesson's steps could reach the six-a-minute limit. The default speech
 environment now hands every component the same in-memory token source; the
 token still never leaves memory and is refreshed shortly before it expires.
+
+## 129. Fluency is measured from word timings, on prompts not seen before
+
+Speech rate, mean length of run and pauses are standard fluency measures and
+need only timings, not a judgement of correctness, so they can be computed
+from Azure's word offsets without asking a model. Characters stand for
+syllables. A pause is a gap of 0.25 s or more between words; silence before
+the first word and after the last is left out. Only the first answer to each
+narration prompt counts toward the trend, because repeated or retold content
+is rehearsed (SPEC §5.6); retellings are shown round by round instead, where
+the point is getting faster as the time shrinks. The server recomputes the
+measures from the word timings rather than trusting the client's figures.
+
+## 130. Retelling is 2:00, 1:30, 1:00
+
+The 4/3/2 technique retells the same content in four, three and two minutes.
+A solo learner early on rarely has four minutes of material, so the rounds
+are scaled to two minutes, ninety seconds and one minute, keeping the shape.
+Continuous recognition is capped at 120 seconds per attempt to bound the
+free-tier minutes it uses.

@@ -9,11 +9,13 @@
  */
 import type * as SpeechSdk from "microsoft-cognitiveservices-speech-sdk";
 import { MAX_SYNTHESIS_CHARS_PER_EVENT } from "../../shared/speech";
+import { parseTimedWords, type TimedWord } from "../../shared/fluency";
 import { parseAssessment } from "../../shared/pronunciation";
 import { AZURE_VOICE, RECOGNITION_LANGUAGE, buildSsml, readConfidence, utteranceSeconds } from "./ssml";
 import {
   SpeechFailure,
   type AssessmentOutcome,
+  type NarrationOutcome,
   type RecognitionOutcome,
   type SpeakOptions,
   type SpeakOutcome,
@@ -111,6 +113,60 @@ export class AzureSpeechEngine implements SpeechEngine {
             signal.removeEventListener("abort", onAbort);
             reject(new SpeechFailure("failed"));
           },
+        );
+      });
+    } finally {
+      recognizer.close();
+    }
+  }
+
+  async narrate(signal: AbortSignal, maxSeconds: number): Promise<NarrationOutcome> {
+    await checkMicrophone();
+    const sdk = await loadSdk();
+    const config = await this.config(sdk);
+    config.speechRecognitionLanguage = RECOGNITION_LANGUAGE;
+    config.outputFormat = sdk.OutputFormat.Detailed;
+    config.requestWordLevelTimestamps();
+    const recognizer = new sdk.SpeechRecognizer(config, sdk.AudioConfig.fromDefaultMicrophoneInput());
+    const words: TimedWord[] = [];
+    const texts: string[] = [];
+    const started = Date.now();
+    try {
+      return await new Promise<NarrationOutcome>((resolve, reject) => {
+        let settled = false;
+        const outcome = (): NarrationOutcome => {
+          const audioSeconds = Math.min(maxSeconds + 10, (Date.now() - started) / 1000);
+          return words.length > 0 ? { kind: "narrated", transcript: texts.join(""), words, audioSeconds } : { kind: "no-speech", audioSeconds };
+        };
+        const fail = (error: SpeechFailure) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          reject(error);
+        };
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          recognizer.stopContinuousRecognitionAsync(
+            () => resolve(outcome()),
+            () => resolve(outcome()),
+          );
+        };
+        const timer = setTimeout(finish, maxSeconds * 1000);
+        recognizer.recognized = (_sender, event) => {
+          if (event.result.reason !== sdk.ResultReason.RecognizedSpeech || !event.result.text) return;
+          texts.push(event.result.text);
+          words.push(...parseTimedWords(event.result.properties.getProperty(sdk.PropertyId.SpeechServiceResponse_JsonResult)));
+        };
+        recognizer.canceled = (_sender, event) => {
+          if (event.reason === sdk.CancellationReason.Error) fail(failureFor(sdk, event.errorCode));
+        };
+        signal.addEventListener("abort", finish, { once: true });
+        if (signal.aborted) return finish();
+        recognizer.startContinuousRecognitionAsync(
+          () => undefined,
+          () => fail(new SpeechFailure("failed")),
         );
       });
     } finally {

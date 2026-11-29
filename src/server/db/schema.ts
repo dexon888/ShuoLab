@@ -643,3 +643,35 @@ export const pronunciationAttempts = sqliteTable(
   },
   (t) => [index("pronunciation_attempts_at_idx").on(t.attemptedAt)],
 );
+
+/**
+ * Speaking fluency attempts (FR-040): retelling rounds and timed narrations,
+ * with the measures computed here from Azure's word timings. No audio.
+ */
+export const fluencyAttempts = sqliteTable(
+  "fluency_attempts",
+  {
+    id: text("id").primaryKey(),
+    kind: text("kind").notNull(),
+    taskId: text("task_id").notNull(),
+    round: integer("round"),
+    source: text("source").notNull(),
+    limitSeconds: integer("limit_seconds").notNull(),
+    transcript: text("transcript").notNull(),
+    wordsJson: text("words_json").notNull(),
+    characters: integer("characters").notNull(),
+    speakingSeconds: real("speaking_seconds").notNull(),
+    charsPerMinute: real("chars_per_minute").notNull(),
+    meanLengthOfRun: real("mean_length_of_run").notNull(),
+    pausesPerMinute: real("pauses_per_minute").notNull(),
+    longPauses: integer("long_pauses").notNull(),
+    firstTry: integer("first_try").notNull(),
+    audioSeconds: real("audio_seconds").notNull(),
+    attemptedAt: text("attempted_at").notNull(),
+  },
+  (t) => [
+    index("fluency_attempts_at_idx").on(t.attemptedAt),
+    index("fluency_attempts_task_idx").on(t.taskId),
+    check("fluency_attempts_kind_check", sql`${t.kind} IN ('retell','narration')`),
+  ],
+);

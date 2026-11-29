@@ -12,6 +12,9 @@ import type { MeResponse } from "../../src/shared/api";
 import { emptyProgress, json, renderApp, savedSettings } from "./render";
 
 class ScoringEngine implements SpeechEngine {
+  async narrate(): Promise<{ kind: "no-speech"; audioSeconds: number }> {
+    return { kind: "no-speech", audioSeconds: 0 };
+  }
   readonly real = true;
   readonly assessed: string[] = [];
   async assess(referenceText: string): Promise<AssessmentOutcome> {

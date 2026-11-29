@@ -101,6 +101,9 @@ type Scripted = RecognitionOutcome | SpeechFailure | "wait";
 
 /** A speech engine the test controls: what it "hears", and what it was asked to say. */
 class TestEngine implements SpeechEngine {
+  async narrate(): Promise<{ kind: "no-speech"; audioSeconds: number }> {
+    return { kind: "no-speech", audioSeconds: 0 };
+  }
   async assess(): Promise<{ kind: "cancelled" }> {
     return { kind: "cancelled" };
   }

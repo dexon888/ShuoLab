@@ -6,7 +6,8 @@ import { AsyncStatus } from "../components/AsyncStatus";
 import { PageHeader } from "../components/PageHeader";
 import { PracticeChart } from "../components/PracticeChart";
 import { Section } from "../components/Section";
-import { usePronunciationSummary, useProgressSummary } from "../hooks/queries";
+import { useFluency, usePronunciationSummary, useProgressSummary } from "../hooks/queries";
+import { MEASURE_NOTE, Measures } from "./FluencyPage";
 import { SCORE_NOTE } from "../components/ShadowPanel";
 
 const SKILL_LABELS: Readonly<Record<Skill, string>> = { listening: "Listening", speaking: "Speaking", reading: "Reading", writing: "Writing" };
@@ -154,6 +155,8 @@ function Summary({ s }: { s: ProgressSummary }) {
 
       <Pronunciation />
 
+      <Fluency />
+
       <SectionsProgress s={s} />
 
       <Section title="Skill balance">
@@ -179,6 +182,37 @@ function Summary({ s }: { s: ProgressSummary }) {
         <p className="mt-2 text-sm text-mist">Attempts are review ratings, guided practice, writing and grammar used in conversation. Typed answers count as writing.</p>
       </Section>
     </>
+  );
+}
+
+/** Narration on new prompts, recent against earlier (FR-040). */
+function Fluency() {
+  const f = useFluency();
+  if (!f.data || f.data.attempts.length === 0) return null;
+  const { recent, earlier, trendSample } = f.data;
+  return (
+    <Section title="Speaking fluency">
+      {recent ? (
+        <>
+          <p className="mb-2">Your last {plural(trendSample.recent, "narration", "narrations")} on new prompts:</p>
+          <Measures m={recent} label="Recent narrations" />
+        </>
+      ) : (
+        <p>Insufficient evidence: {plural(trendSample.recent, "narration", "narrations")} on a new prompt of the 3 needed.</p>
+      )}
+      {recent && earlier ? (
+        <>
+          <p className="mb-2 mt-4">The {plural(trendSample.earlier, "narration", "narrations")} before those:</p>
+          <Measures m={earlier} label="Earlier narrations" />
+        </>
+      ) : null}
+      <p className="mt-3 text-sm text-mist">
+        {MEASURE_NOTE}{" "}
+        <Link to="/fluency" className="font-medium text-cobalt underline">
+          Practise
+        </Link>
+      </p>
+    </Section>
   );
 }
 

@@ -401,7 +401,7 @@ Use Azure's `zh-CN` Pronunciation Assessment only for **known-reference short ut
 - Network interruption -> client resubmits by idempotency key; server returns prior result if already committed.
 - TTS fails -> show text and replay button; don't discard saved turn.
 - Background suspension -> pause; no invisible background recording.
-- Do not use one long continuous Azure transcription stream when push-to-talk suffices; speech minutes are usage-metered.
+- Do not use one long continuous Azure transcription stream when push-to-talk suffices; speech minutes are usage-metered. Fluency tasks (FR-040) are the exception: continuous recognition with word timings, capped at 120 seconds, refused when less than that is left of the month's allowance, and stopped when the page is hidden.
 
 ---
 

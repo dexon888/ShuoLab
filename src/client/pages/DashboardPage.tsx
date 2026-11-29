@@ -104,7 +104,11 @@ export function DashboardPage() {
           <Link to="/stories" className="font-medium text-cobalt underline">
             Read or listen to a story
           </Link>{" "}
-          at the words you know.
+          at the words you know, then{" "}
+          <Link to="/fluency" className="font-medium text-cobalt underline">
+            talk for a minute
+          </Link>{" "}
+          about it or about your day.
         </p>
       </Section>
 

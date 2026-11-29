@@ -54,6 +54,9 @@ function due(cards: ReviewCard[], over: Partial<DueResponse> = {}): DueResponse 
 }
 
 class TestEngine implements SpeechEngine {
+  async narrate(): Promise<{ kind: "no-speech"; audioSeconds: number }> {
+    return { kind: "no-speech", audioSeconds: 0 };
+  }
   async assess(): Promise<{ kind: "cancelled" }> {
     return { kind: "cancelled" };
   }

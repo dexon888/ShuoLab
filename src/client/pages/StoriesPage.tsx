@@ -242,7 +242,14 @@ function Reader({ story }: { story: Story }) {
             Done: log my time
           </button>
         </div>
-        {finish.isSuccess ? <p role="status" className="mt-2">Logged. {Math.round(finish.data.story.minutes)} minutes on this story so far.</p> : null}
+        {finish.isSuccess ? (
+          <p role="status" className="mt-2">
+            Logged. {Math.round(finish.data.story.minutes)} minutes on this story so far.{" "}
+            <Link to={`/fluency?story=${story.id}`} className="font-medium text-cobalt underline">
+              Retell it aloud
+            </Link>
+          </p>
+        ) : null}
       </Section>
     </>
   );
