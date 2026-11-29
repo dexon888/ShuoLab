@@ -926,3 +926,23 @@ Minutes of podcasts, shows or reading outside the app can't be checked, so
 they are shown separately from the app's own story minutes and never feed
 mastery or coverage. A day in the future is refused; an entry can be
 removed to correct a mistake.
+
+## 133. Components from Make Me a Hanzi; order by use within the syllabus
+
+Make Me a Hanzi's dictionary.txt gives each character's decomposition,
+radical and, for sound-and-meaning characters, which part carries the sound
+and which the meaning, under the LGPL; it covers all 3,088 characters of the
+HSK 3.0 words. It is imported locally like CC-CEDICT, labelled with its
+source and recorded in a source manifest, and kept apart from HSK content.
+For "frequency order" no corpus list was downloaded: characters are ordered
+by how many syllabus words use them, worked out from data already imported,
+and the page says so. The stroke data (graphics.txt, 29 MB, Arphic Public
+License) was not downloaded, so there is no stroke check yet.
+
+## 134. The homophone drill is practice, not recall
+
+Choosing among four characters that sound alike is recognition with a one-in
+-four chance of guessing, so answers are stored as reading practice on the
+character's own entry (not qualifying recall) and never change mastery.
+Questions use words the learner has met, give the word's pinyin so only the
+written form is asked, and prefer sound-alikes with the same tone.

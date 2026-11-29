@@ -35,6 +35,7 @@ is summarised with sample sizes; export is **not built yet**.
 | Grammar, characters, topics and tasks | Imported locally from a second-hand transcription (CC BY 4.0) after its vocabulary matched entry for entry; browsable, used in lesson plans, review, tests and their own progress figures, always labelled unverified and kept apart from verified vocabulary coverage; any row can be flagged as wrong |
 | Sound-system on-ramp | Eight units at /start on pinyin, tones, tone changes and typing, with a tone check in a new voice; recommended on Today until passed |
 | Stories | Graded stories and dialogues at /stories, at your known words, with tap-for-meaning, questions before translation, cached audio and logged input minutes |
+| Characters | At /characters, every character of the syllabus words, most used first, each with its parts, sound and meaning parts, the characters sharing its sound part and the ones that sound the same; and a drill on choosing the right character among sound-alikes |
 | Real Mandarin | At /bridge, paste any Chinese text to see how much you know, add its new syllabus words to review with the sentence you met them in, and log listening and reading done outside the app |
 | Speaking fluency | At /fluency, talk for 60–120 seconds on a new prompt, or retell a story you finished three times in shrinking time; see speech rate, mean length of run and pauses, with the trend on Progress |
 | Shadowing | In a lesson's Notice step, play each line of the exchange and say it straight after; Azure scores the attempt and underlines the least clear characters to replay. Your own attempt stays on the page to compare; only scores are saved, and Progress shows the trend |
@@ -89,6 +90,7 @@ no secrets and costs nothing.
 | `pnpm db:migrate:remote` | Apply migrations to the deployed database |
 | `pnpm curriculum:import` | Validate and import your HSK vocabulary files (see below) |
 | `pnpm dictionary:import` | Import English meanings from CC-CEDICT, labelled with their source (see below) |
+| `pnpm components:import` | Import character components and sound parts from Make Me a Hanzi (see below) |
 | `pnpm curriculum:import-sections` | Import grammar, characters, topics and tasks after the vocabulary (see below) |
 | `pnpm curriculum:verify` | Check the stored curriculum against the edition's published totals |
 | `pnpm colloquial:import` | Validate and import the optional colloquial-expression dataset (see below) |
@@ -419,6 +421,28 @@ pnpm dictionary:import --file ./private-data/cedict/cedict_ts.u8
 Each entry is matched by its characters and pinyin. When the pinyin matches no
 reading, every reading's meanings are kept and labelled "matched by characters
 only". Add `--remote` for the deployed database.
+
+### Character components (Make Me a Hanzi)
+
+The character pages show each character's parts, its sound and meaning parts,
+and the characters that share its sound part, from Make Me a Hanzi's
+`dictionary.txt` (GNU LGPL v3 or later; derived from Unihan and CJKlib),
+always labelled with its source and never as HSK content.
+
+1. Download `dictionary.txt` from <https://github.com/skishore/makemeahanzi>
+   into `private-data/makemeahanzi/` (git-ignored).
+2. Check, then import (after the HSK vocabulary):
+
+```bash
+pnpm components:import --file ./private-data/makemeahanzi/dictionary.txt --dry-run
+```
+
+```bash
+pnpm components:import --file ./private-data/makemeahanzi/dictionary.txt
+```
+
+The dry run reports how many syllabus characters the file covers (all 3,088
+for HSK 3.0). Add `--remote` for the deployed database.
 
 ### Placeholder data for development
 

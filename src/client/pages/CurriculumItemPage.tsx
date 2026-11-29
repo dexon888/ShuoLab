@@ -131,6 +131,15 @@ function ItemDetail({ data }: { data: CurriculumItemDetailResponse }) {
         <h1 lang="zh-Hans" className={vocab || item.itemType === "character" ? "font-kai text-title text-cobalt-deep" : "text-2xl font-semibold text-cobalt-deep"}>
           {item.hanzi}
         </h1>
+        {vocab || item.itemType === "character" ? (
+          <p className="mt-2 flex flex-wrap gap-x-3 text-sm">
+            {[...new Set([...item.hanzi].filter((c) => /\p{Script=Han}/u.test(c)))].map((c) => (
+              <Link key={c} to={`/characters/${encodeURIComponent(c)}`} className="font-medium text-cobalt underline">
+                <span lang="zh-Hans">{c}</span>: parts and sound-alikes
+              </Link>
+            ))}
+          </p>
+        ) : null}
         {vocab ? (
           <>
             <p className="mt-2 text-xl">{item.pinyin}</p>
