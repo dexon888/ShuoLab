@@ -137,14 +137,21 @@ describe("the spine's material (SPEC §5.3)", () => {
     );
     expect(miss.materials.practice[0]?.result?.checks).toEqual([
       { id: `grammar:${session.plan.grammar[0]?.itemId}`, label: "Uses 是……的", met: false },
-      { id: "chinese", label: "Answers in Chinese", met: true },
+      { id: "chinese", label: "Answers in Chinese characters", met: true },
     ]);
+    // Each answer carries the tutor's review; the stand-in finds nothing (play-test fix C4).
+    expect(miss.materials.practice[0]?.result?.review).toEqual({ corrections: [], natural: null, standIn: true });
+    // English or pinyin is not an answer in Chinese.
+    const english = await json(await send("POST", `/sessions/${session.id}/materials/practice`, { index: 0, answer: "我 is 坐 the plane", mode: "typed" }), materialsResponseSchema);
+    expect(english.materials.practice[0]?.result?.checks.find((c) => c.id === "chinese")?.met).toBe(false);
     const attempts = await database.db
       .prepare("SELECT skill, success FROM practice_attempts WHERE session_id = ?1 AND assessment_type = 'guided_practice' ORDER BY attempted_at, rowid")
       .bind(session.id)
       .all<{ skill: string; success: number }>();
     expect(attempts.results).toEqual([
       { skill: "speaking", success: 1 },
+      { skill: "writing", success: 0 },
+      // The English answer: no evidence for the pattern either.
       { skill: "writing", success: 0 },
     ]);
   });

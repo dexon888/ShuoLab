@@ -122,7 +122,7 @@ fixed in this order.
 | C1 | `fix/model-output-limits` | Replies a little over the app's limits were thrown away and replaced by prepared ones (half the tutor turns for two testers); they are now trimmed to fit. A prepared reading says so. Done |
 | C2 | `fix/learner-text` | No placeholder colloquial rows or build-plan text in front of the learner; short learner glosses instead of raw dictionary entries; a correct placement key; saving a preference ends the set-up prompt. Done |
 | C3 | `fix/placement-known` | Placement results count as known words; a "don't know" choice. Done |
-| C4 | `fix/corrections` | Mistakes in guided practice and writing are corrected, and English is not accepted as Chinese |
+| C4 | `fix/corrections` | Mistakes in guided practice and writing are corrected, and English is not accepted as Chinese. Done |
 
 ## Phase 8 — Later
 
