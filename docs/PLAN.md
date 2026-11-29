@@ -110,6 +110,20 @@ measurement fixes (SPEC §17 Phase 7).
 | B4 | `phase-7/bridge` | Paste a text for coverage and sentence mining; outside-input log (FR-042). Done |
 | B5 | `phase-7/measurement` | Vocabulary size over time, rubric-scored writing (FR-043); fluency measures came with B2. Done |
 
+## Play-test fixes
+
+Four subagents used the app as learners on 2026-11-28 (a zero beginner, an
+HSK 2 learner, an HSK 4–5 learner and a heritage speaker), each on its own
+copy with the real HSK data and the live tutor. The critical findings are
+fixed in this order.
+
+| # | Branch | What |
+|---|---|---|
+| C1 | `fix/model-output-limits` | Replies a little over the app's limits were thrown away and replaced by prepared ones (half the tutor turns for two testers); they are now trimmed to fit. A prepared reading says so. Done |
+| C2 | `fix/learner-text` | No placeholder colloquial rows or build-plan text in front of the learner; short learner glosses instead of raw dictionary entries; a correct placement key |
+| C3 | `fix/placement-known` | Placement results count as known words; a "don't know" choice |
+| C4 | `fix/corrections` | Mistakes in guided practice and writing are corrected, and English is not accepted as Chinese |
+
 ## Phase 8 — Later
 
 Progress toward the operational definition of fluent with external anchors,

@@ -3,6 +3,7 @@
  * §6.5). Pure functions: no database, no provider. The instructions are built
  * from the saved plan only; no learner text goes into them.
  */
+import { LINE_FIT, QUESTION_FIT, fitOutput } from "../../shared/model-output";
 import { listeningOutputSchema, type ListeningLine, type ListeningOutput } from "../../shared/listening";
 import { grammarMarkers, usesGrammar, wordsUsed } from "../../shared/lesson";
 import type { SessionPlan } from "../../shared/session";
@@ -96,7 +97,7 @@ export function parseListeningOutput(text: string | null): ParsedListening {
   } catch {
     return { ok: false, reason: "not_json" };
   }
-  const parsed = listeningOutputSchema.safeParse(raw);
+  const parsed = listeningOutputSchema.safeParse(fitOutput(raw, { fields: { lines: { list: 8, each: LINE_FIT }, questions: { list: 3, each: QUESTION_FIT } } }));
   return parsed.success ? { ok: true, output: parsed.data } : { ok: false, reason: "schema" };
 }
 

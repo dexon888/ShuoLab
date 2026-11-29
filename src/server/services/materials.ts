@@ -4,6 +4,7 @@
  * the plan's grammar and words, and kept. Answers are checked by fixed
  * criteria in code, never by the model, and recorded as practice attempts.
  */
+import { LINE_FIT, QUESTION_FIT, fitOutput } from "../../shared/model-output";
 import type { D1Database } from "@cloudflare/workers-types";
 import {
   MATERIALS_FORMAT_NAME,
@@ -125,7 +126,15 @@ export function parseMaterials(text: string | null): { ok: true; output: Materia
   } catch {
     return { ok: false, reason: "not_json" };
   }
-  const parsed = materialsOutputSchema.safeParse(raw);
+  const parsed = materialsOutputSchema.safeParse(
+    fitOutput(raw, {
+      fields: {
+        reading: { fields: { lines: { list: 6, each: LINE_FIT }, questions: { list: 2, each: QUESTION_FIT } } },
+        practice: { list: 3, each: { fields: { prompt_en: { text: 240 } } } },
+        writing: { fields: { prompt_en: { text: 300 } } },
+      },
+    }),
+  );
   return parsed.success ? { ok: true, output: parsed.data } : { ok: false, reason: "schema" };
 }
 

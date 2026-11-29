@@ -6,9 +6,10 @@
  * goes into them; it travels only as conversation messages, which the
  * instructions tell the model to treat as speech to answer, not as orders.
  */
+import { fitOutput, type Fit } from "../../shared/model-output";
 import type { SessionPlan } from "../../shared/session";
 import { usesGrammar } from "../../shared/lesson";
-import { isMandarinReply, tutorOutputSchema, type TutorOutput } from "../../shared/tutor";
+import { MAX_CORRECTIONS, isMandarinReply, tutorOutputSchema, type TutorOutput } from "../../shared/tutor";
 
 export interface AllowedTarget {
   id: string;
@@ -180,6 +181,39 @@ export type ParsedOutput =
   | { ok: true; output: TutorOutput }
   | { ok: false; reason: RejectionReason };
 
+const TUTOR_FIT: Fit = {
+  fields: {
+    optional_pinyin: { text: 1200 },
+    optional_translation_en: { text: 800 },
+    referenced_curriculum_item_ids: { list: 12 },
+    referenced_colloquial_ids: { list: 4 },
+    used_grammar_ids: { list: 4 },
+    elicited_grammar_ids: { list: 4 },
+    semantic_feedback: { fields: { encouragement_zh: { text: 80 } } },
+    suggested_followup_topic: { text: 80 },
+  },
+};
+
+/**
+ * Trims a reply to the contract's limits (see model-output.ts). Corrections:
+ * the first MAX_CORRECTIONS that are complete and short enough to show are
+ * kept, so a turn full of mistakes keeps its reply instead of losing it.
+ */
+export function fitTutorOutput(raw: unknown): unknown {
+  const fitted = fitOutput(raw, TUTOR_FIT);
+  if (typeof fitted !== "object" || fitted === null) return fitted;
+  const feedback = (fitted as Record<string, unknown>).semantic_feedback;
+  if (typeof feedback === "object" && feedback !== null && Array.isArray((feedback as Record<string, unknown>).corrections)) {
+    const f = feedback as Record<string, unknown>;
+    const ok = (v: unknown) => typeof v === "string" && v.trim().length > 0 && [...v].length <= 200;
+    f.corrections = (f.corrections as unknown[])
+      .filter((c) => typeof c === "object" && c !== null && ok((c as Record<string, unknown>).original) && ok((c as Record<string, unknown>).corrected))
+      .slice(0, MAX_CORRECTIONS)
+      .map((c) => fitOutput(c, { fields: { note_en: { text: 300 } } }));
+  }
+  return fitted;
+}
+
 /** Parses and validates raw model text against the output contract. */
 export function parseTutorOutput(text: string | null): ParsedOutput {
   if (text === null || text.trim().length === 0) return { ok: false, reason: "no_output" };
@@ -189,7 +223,7 @@ export function parseTutorOutput(text: string | null): ParsedOutput {
   } catch {
     return { ok: false, reason: "not_json" };
   }
-  const parsed = tutorOutputSchema.safeParse(raw);
+  const parsed = tutorOutputSchema.safeParse(fitTutorOutput(raw));
   if (!parsed.success) return { ok: false, reason: "schema" };
   if (!isMandarinReply(parsed.data.spoken_reply_zh)) return { ok: false, reason: "not_mandarin" };
   return { ok: true, output: parsed.data };

@@ -334,6 +334,12 @@ function Reading({ sessionId, plan, materials }: { sessionId: string; plan: Sess
   const r = materials.reading;
   return (
     <div className="space-y-4">
+      {materials.source === "prepared" ? (
+        <p className="border-l-4 border-line bg-wash px-4 py-3">
+          <span className="font-semibold">Prepared reading.</span> The tutor's reading could not be used, so this is built from the syllabus examples instead, with less
+          to read than usual.
+        </p>
+      ) : null}
       <div className="space-y-2">
         {r.lines.map((line, i) => (
           <p key={i} className="text-xl leading-relaxed">
