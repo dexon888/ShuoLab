@@ -90,6 +90,7 @@ export function renderApp(path: string, routes: Record<string, Responder>, optio
       "/api/v1/reviews/due?limit=20": () => json(noCards),
       "/api/v1/my-data": () => json({ counts: {}, transcriptRetentionDays: null, sessionsPastRetention: 0 }),
       "/api/v1/usage/monthly": () => json(quietMonth),
+      "/api/v1/progress/measures": () => json({ vocabulary: { weeks: [], placements: [] }, writing: { rubricVersion: "writing-rubric-v1", tasks: 0, recent: null, earlier: null } }),
       "/api/v1/fluency": () => json({ attempts: [], recent: null, earlier: null, trendSample: { recent: 0, earlier: 0 }, unseenPrompts: [] }),
       "/api/v1/pronunciation/summary": () => json({ attempts: 0, mean: null, weakCharacters: [] }),
       "/api/v1/onramp": () => json({ units: [], checkPassed: true, checkBest: 1 }),

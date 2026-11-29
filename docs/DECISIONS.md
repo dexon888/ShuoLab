@@ -946,3 +946,32 @@ Choosing among four characters that sound alike is recognition with a one-in
 character's own entry (not qualifying recall) and never change mastery.
 Questions use words the learner has met, give the word's pinyin so only the
 written form is asked, and prefer sound-alikes with the same tone.
+
+## 135. Vocabulary size counts words shown, not words met
+
+"Words met" grows the moment a session plans a word, which says little about
+what the learner knows. Vocabulary size on Progress counts distinct syllabus
+words with at least one successful qualifying recall in reading, dated by the
+first, so the line only rises on evidence. Placement estimates cover words
+learnt anywhere and are shown beside it as a separate, sampled measure, not
+merged into one number.
+
+## 136. Writing is scored by a stated rubric, by rule
+
+A model could grade correctness, but model feedback never marks progress
+(SPEC §6) and would make the trend depend on the model. The rubric scores
+what rules can check: today's words, the planned pattern, length against the
+task's minimum and the number of sentences, 0 to 2 each (6 when no pattern
+was planned). It is versioned, applied the same way to older answers from
+their saved text, and labelled as measuring form, not correctness.
+
+## 137. The progress window counts calendar days, not hours
+
+The 90-day progress summary took about 250 ms, almost all of it in working
+out the window's dates: it stepped back an hour at a time, formatting some
+2,200 timestamps to stay correct across daylight-saving changes. It now
+takes today's date in the owner's zone once and counts calendar days back
+from it, which needs no time zone and can't skip or repeat a day, and the
+date formatter is built once per zone. On its own the summary now answers in
+about 30 ms; under the full browser test run its 95th percentile went from
+640 ms (failing PERF-01's 500 ms) to 224 ms.

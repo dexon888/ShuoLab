@@ -26,6 +26,7 @@ import { monthlyUsageResponseSchema, turnResponseSchema, type SourceMode } from 
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from "../lib/api";
 import { pronunciationSummarySchema, type PronunciationAttemptRequest } from "../../shared/pronunciation";
 import { fluencyAttemptSchema, fluencySummarySchema, type FluencyAttemptRequest } from "../../shared/fluency";
+import { measuresSchema } from "../../shared/measures";
 import { characterInfoSchema, characterListSchema, drillSchema } from "../../shared/characters";
 import { analysisSchema, inputEntrySchema, inputLogResponseSchema, minedListSchema, mineResponseSchema, type InputLogRequest } from "../../shared/bridge";
 
@@ -631,4 +632,8 @@ export function useRecordDrill() {
     mutationFn: (answers: { word: string; answer: string; chosen: string }[]) => apiPost("/characters/drill", { answers }, z.object({ recorded: z.number(), correct: z.number() })),
     onSuccess: () => void client.invalidateQueries({ queryKey: ["progress"] }),
   });
+}
+
+export function useMeasures() {
+  return useQuery({ queryKey: ["progress", "measures"], queryFn: () => apiGet("/progress/measures", measuresSchema) });
 }

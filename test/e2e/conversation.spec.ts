@@ -328,6 +328,8 @@ test("notice, read, guided practice and write: the rest of the session's steps (
   await write.getByLabel("Your writing").fill("我今天学了很多新词，我觉得很有意思，明天还想学。");
   await write.getByRole("button", { name: "Check my writing" }).click();
   await expect(write.getByText(/At least \d+ Chinese characters: yes/)).toBeVisible();
+  // The rubric Progress tracks (FR-043), scored by rule.
+  await expect(write.getByText(/^Rubric:/)).toContainText(/\d of [68] \(words \d/);
   await expectNoSidewaysScroll(page, "on the writing step");
 
   // Everything is on the server, once.

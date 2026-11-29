@@ -11,6 +11,7 @@ import type { ListeningExercise as Exercise } from "../../shared/listening";
 import type { SessionPlan } from "../../shared/session";
 import { listeningSpeakingShare } from "../../shared/session";
 import { defaultSettings } from "../../shared/settings";
+import { writingRubric } from "../../shared/measures";
 import { useAnswerPractice, useAnswerReading, useAnswerWriting, useCreateMaterials, useDueReviews, useMe, useRevealReading } from "../hooks/queries";
 import { problemText } from "../speech/problems";
 import { useVoice } from "../speech/useVoice";
@@ -426,6 +427,17 @@ function PracticePrompt({ sessionId, index, prompt, ended }: { sessionId: string
   );
 }
 
+/** The rubric score Progress tracks, shown where the writing is checked. */
+function RubricLine({ plan, answer }: { plan: SessionPlan; answer: string }) {
+  const r = writingRubric(plan, answer);
+  const parts = [`words ${r.scores.words}`, ...(r.scores.grammar === null ? [] : [`grammar ${r.scores.grammar}`]), `length ${r.scores.length}`, `sentences ${r.scores.sentences}`];
+  return (
+    <p className="mt-2 text-sm">
+      Rubric: <span className="font-semibold tabular-nums">{r.total}</span> of {r.max} ({parts.join(", ")}, each out of 2). It measures form, not correctness.
+    </p>
+  );
+}
+
 function Writing({ sessionId, plan, materials, ended }: { sessionId: string; plan: SessionPlan; materials: LessonMaterials; ended: boolean }) {
   const send = useAnswerWriting(sessionId);
   const w = materials.writing;
@@ -474,6 +486,7 @@ function Writing({ sessionId, plan, materials, ended }: { sessionId: string; pla
         <div role="status">
           <p className="font-medium">{w.result.passed ? "All criteria met." : "Some criteria are not met yet. You can revise and check again."}</p>
           <ChecksList checks={w.result.checks} />
+          <RubricLine plan={plan} answer={w.result.answer} />
         </div>
       ) : null}
       {send.isError ? <p role="alert" className="text-seal">{errorText(send.error)}</p> : null}
