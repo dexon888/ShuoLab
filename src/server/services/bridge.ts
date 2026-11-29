@@ -13,7 +13,7 @@ import {
 import { getEdition, type HskBand } from "../../shared/curriculum";
 import { localStudyDate } from "../../shared/session";
 import { ApiError } from "../validation/errors";
-import { MEANING_SQL } from "./assessment";
+import { MEANING_SQL, withGlosses } from "./assessment";
 import { knownWords, vocabularySet } from "./known-words";
 import { introduceWords } from "./review";
 import { getSettings } from "./settings";
@@ -63,7 +63,7 @@ ORDER BY CASE ci.hsk_band WHEN '7-9' THEN 7 ELSE CAST(ci.hsk_band AS INTEGER) EN
             .all<{ id: string; hanzi: string; pinyin: string | null; hsk_band: string; meaning: string | null }>()
         ).results;
   const byForm = new Map<string, (typeof rows)[number]>();
-  for (const r of rows) if (!byForm.has(r.hanzi)) byForm.set(r.hanzi, r);
+  for (const r of withGlosses(rows)) if (!byForm.has(r.hanzi)) byForm.set(r.hanzi, r);
 
   const newWords: NewWord[] = forms
     .flatMap((f) => {

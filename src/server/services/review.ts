@@ -9,6 +9,7 @@
  * in `practice_attempts`; mastery is worked out from those attempts again on
  * each rating, never set directly.
  */
+import { cleanSenses } from "../../shared/glosses";
 import type { D1Database } from "@cloudflare/workers-types";
 import { Rating, State, createEmptyCard, fsrs, type Card, type Grade } from "ts-fsrs";
 import { getEdition, type HskBand, type ItemType } from "../../shared/curriculum";
@@ -374,7 +375,7 @@ function toView(row: CardRow, now: Date): ReviewCard {
       hanzi: row.hanzi,
       pinyin: row.pinyin,
       // A definition is shown only with its source recorded.
-      definition: row.definition_provenance ? row.definition : null,
+      definition: row.definition_provenance && row.definition ? cleanSenses(row.definition).slice(0, 6).join("; ") || row.definition : null,
       definitionProvenance: row.definition ? row.definition_provenance : null,
       itemType: row.item_type as ItemType,
       details: parseItemDetails(row.item_type as ItemType, row.metadata_json),

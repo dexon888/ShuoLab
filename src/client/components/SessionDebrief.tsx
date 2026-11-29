@@ -96,7 +96,7 @@ export function SessionDebrief({ debrief }: { debrief: Debrief }) {
           {again.length > 0 ? (
             <p className="mt-3">
               Worth meeting again: <span lang="zh-Hans">{again.map((w) => w.hanzi).join("、")}</span>.{" "}
-              <span className="text-mist">Scheduled review arrives in Phase 4 of the build plan.</span>
+              <span className="text-mist">They come back in your reviews.</span>
             </p>
           ) : null}
         </Section>

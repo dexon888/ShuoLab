@@ -990,3 +990,28 @@ learner sees, and answers that point at a dropped option, are still checked
 strictly. The task check's evidence quote is cut without an ellipsis so it
 stays an exact copy. Prepared readings are labelled, as prepared listening
 already was.
+
+## 139. Dictionary meanings are cleaned for learners where they are shown
+
+CC-CEDICT orders senses its own way and writes cross-references as
+繁|简[pin1 yin1], so the play-testers met 周 as "surname Zhou", 照片 as
+"photograph; CL:張|张[zhang1]" and a placement question whose key for 野 was
+"old variant of 野[ye3]". About one entry in eleven started that way. The
+stored definition and its credit are unchanged; where a meaning is shown
+(word lists, Introduce and Notice, review cards, stories, Real Mandarin,
+placement and band tests) it passes through one cleaner that drops
+surnames, variant and abbreviation pointers and pronunciation notes, turns
+cross-references into the simplified form, puts register-marked and long
+encyclopedic senses after plain ones, and turns pointer-only entries into
+"same as 面条". Every one of the 10,998 imported meanings still has a gloss.
+The cleaner can't choose the sense a context needs (空 kòng "free time");
+that would need a model and is left for later.
+
+## 140. Placeholder data stays with placeholder data
+
+The development fixture's colloquial rows ("样例口语1 / placeholder meaning")
+appeared in real sessions because the owner's local database holds both the
+fixture and the real syllabus. They are now hidden wherever a real edition
+is active, in sessions and on the colloquial page, and shown as before when
+only placeholder vocabulary is loaded. The summary no longer mentions the
+build plan, and saving any preference ends Today's set-up prompt.

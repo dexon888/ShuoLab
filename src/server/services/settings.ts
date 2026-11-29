@@ -65,8 +65,8 @@ export async function updateSettings(
   const next: OwnerSettings = {
     ...current,
     ...changes,
-    // Marking onboarding done keeps the first completion time.
-    onboardedAt: onboarded ? (current.onboardedAt ?? timestamp) : current.onboardedAt,
+    // Marking onboarding done, or saving any preference, keeps the first completion time.
+    onboardedAt: onboarded || Object.keys(changes).length > 0 ? (current.onboardedAt ?? timestamp) : current.onboardedAt,
     updatedAt: timestamp,
   };
   // A partial update can leave the pair inconsistent (e.g. only hardUsd sent).
