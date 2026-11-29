@@ -1,3 +1,4 @@
+import { REAL_COLLOQUIAL_SQL } from "./sessions";
 import type { D1Database } from "@cloudflare/workers-types";
 import { and, asc, count, eq, gt, max, sql, type SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
@@ -52,7 +53,7 @@ export async function listColloquial(d1: D1Database, query: ColloquialQuery): Pr
     throw new ApiError("BAD_REQUEST", 'Invalid "cursor" parameter.');
   }
 
-  const filters: SQL[] = [];
+  const filters: SQL[] = [sql.raw(`(${REAL_COLLOQUIAL_SQL})`)];
   if (query.register) filters.push(eq(t.register, query.register));
   if (query.channel) filters.push(eq(t.channel, query.channel));
   if (query.status) filters.push(eq(t.currencyStatus, query.status));
@@ -82,6 +83,7 @@ export async function listColloquial(d1: D1Database, query: ColloquialQuery): Pr
         attribution: max(t.attribution),
       })
       .from(t)
+      .where(sql.raw(`(${REAL_COLLOQUIAL_SQL})`))
       .groupBy(t.sourceKey)
       .orderBy(asc(t.sourceKey)),
   ]);

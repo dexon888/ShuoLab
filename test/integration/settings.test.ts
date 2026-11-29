@@ -72,7 +72,11 @@ describe("settings (SPEC §5.1, §5.7, FR-020)", () => {
     const settings = await settingsOf(await put(app, { sessionMinutes: 30, studyBand: "7-9" }));
     expect(settings).toMatchObject({ sessionMinutes: 30, studyBand: "7-9", displayMode: "hanzi_pinyin", speechRate: 1 });
     expect(settings.updatedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
-    expect(settings.onboardedAt).toBeNull();
+    // Saving a preference counts as setting up, so Today stops asking (play-test fix C2).
+    expect(settings.onboardedAt).toBe(settings.updatedAt);
+    // A later save keeps the first time.
+    const again = await settingsOf(await put(app, { speechRate: 0.9 }));
+    expect(again.onboardedAt).toBe(settings.onboardedAt);
   });
 
   it("shows the same settings to a second device (a fresh app instance)", async () => {

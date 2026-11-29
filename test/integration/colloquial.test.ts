@@ -283,6 +283,22 @@ describe("colloquial track in the database and API (FR-017)", () => {
     }
   });
 
+  it("hides the placeholder expressions once a real edition is active (play-test fix C2)", async () => {
+    expect((await list()).total).toBe(12);
+    await database.db.batch([
+      database.db.prepare("UPDATE curriculum_editions SET is_active = 0"),
+      database.db.prepare("INSERT INTO curriculum_editions (id, publisher, edition_date, is_active, notes) VALUES ('test-real-edition', 'test', '2026-01-01', 1, 'test')"),
+    ]);
+    const hidden = await list();
+    expect(hidden.total).toBe(0);
+    expect(hidden.sources).toEqual([]);
+    await database.db.batch([
+      database.db.prepare("DELETE FROM curriculum_editions WHERE id = 'test-real-edition'"),
+      database.db.prepare("UPDATE curriculum_editions SET is_active = 1 WHERE id = 'synthetic-fixture'"),
+    ]);
+    expect((await list()).total).toBe(12);
+  });
+
   it("the database refuses values outside the allowed tags", async () => {
     const insert = (register: string, channel: string) =>
       database.db

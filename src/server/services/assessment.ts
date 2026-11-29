@@ -5,6 +5,7 @@
  * day always give the same test. Correct answers count as recall evidence;
  * results are personal tracking, never an HSK score.
  */
+import { learnerGloss } from "../../shared/glosses";
 import type { D1Database } from "@cloudflare/workers-types";
 import {
   CHECKPOINT_SIZES,
@@ -310,9 +311,13 @@ async function activeEdition(d1: D1Database): Promise<string> {
   return row.id;
 }
 
-/** The first sense of a sourced meaning, or null. */
-export const MEANING_SQL = `CASE WHEN ci.definition IS NOT NULL AND ci.definition_provenance IS NOT NULL
-  THEN trim(substr(ci.definition, 1, CASE WHEN instr(ci.definition, ';') > 0 THEN instr(ci.definition, ';') - 1 ELSE 60 END)) END AS meaning`;
+/** A sourced definition, or null; turn it into a learner gloss with `withGlosses`. */
+export const MEANING_SQL = `CASE WHEN ci.definition IS NOT NULL AND ci.definition_provenance IS NOT NULL THEN ci.definition END AS meaning`;
+
+/** Replaces each row's stored definition with a short learner gloss (no surnames, variants or dictionary notation). */
+export function withGlosses<T extends { meaning?: string | null }>(rows: readonly T[]): T[] {
+  return rows.map((r) => ({ ...r, meaning: learnerGloss(r.meaning, 30) }));
+}
 
 async function pools(d1: D1Database, editionId: string, band: HskBand, kind: AssessmentKind): Promise<TestPools> {
   // The whole band, shuffled by the seed in buildQuestions (SPEC §2.6 rule 7), not the start of its alphabetical list.
@@ -346,7 +351,7 @@ WHERE edition_id = ?1 AND hsk_band = ?2 AND item_type IN ('grammar','character',
     if (d?.kind === "topic") topics.push(`${d.area} · ${d.subject}`);
     if (d?.kind === "task") tasks.push(d.canDo);
   }
-  return { words: (words?.results ?? []) as unknown as WordRow[], grammar, characters, topic: topics[0] ?? null, task: tasks[0] ?? null };
+  return { words: withGlosses((words?.results ?? []) as unknown as WordRow[]), grammar, characters, topic: topics[0] ?? null, task: tasks[0] ?? null };
 }
 
 export async function listAssessments(d1: D1Database, now: Date = new Date()) {
@@ -383,12 +388,12 @@ export async function startAssessment(d1: D1Database, band: HskBand, kind: Asses
     const bands = await Promise.all(
       HSK_BANDS.map(async (b) => ({
         band: b,
-        words: (
+        words: withGlosses((
           await d1
             .prepare(`SELECT ci.id, ci.hanzi, ci.pinyin, ${MEANING_SQL} FROM curriculum_items ci WHERE ci.edition_id = ?1 AND ci.item_type = 'vocab' AND ci.hsk_band = ?2 ORDER BY ci.source_id`)
             .bind(editionId, b)
             .all<WordRow>()
-        ).results,
+        ).results),
       })),
     );
     const questions = buildPlacement(bands, seed);

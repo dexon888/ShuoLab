@@ -17,6 +17,7 @@ const send = (method: string, path: string, body?: unknown) =>
 const item = (n: number) => `${SYNTHETIC_EDITION_ID}:vocab:${n}`;
 
 const TEXT = "样例词1样例词2样例词6。样例词1龘。\n样例词7样例词8样例词7！";
+const records = makeSyntheticRecords();
 
 beforeAll(async () => {
   database = await createTestDatabase();
@@ -79,6 +80,28 @@ describe("the bridge to real Mandarin (FR-042)", () => {
     // It now counts as met.
     const a = analysisSchema.parse(await (await send("POST", "/bridge/analyse", { text: "样例词6。" })).json());
     expect(a.counts.known).toBe(1);
+  });
+
+  it("counts the words of bands a placement showed as known (play-test fix C3)", async () => {
+    const before = analysisSchema.parse(await (await send("POST", "/bridge/analyse", { text: "样例词7样例词8。" })).json());
+    expect(before.counts.known).toBe(0);
+    const bands = [
+      { band: "1", correct: 6, total: 6, known: 1, bandSize: 300 },
+      { band: "2", correct: 3, total: 6, known: 0.25, bandSize: 200 },
+    ];
+    await database.db
+      .prepare("INSERT INTO assessment_runs (id, owner_id, edition_id, kind, hsk_band, rubric_version, started_at, finished_at, results_json, metadata_json) VALUES ('placement-test', 'owner', ?1, 'placement', '1', 'v', ?2, ?2, ?3, '{}')")
+      .bind(SYNTHETIC_EDITION_ID, "2026-11-28T00:00:00.000Z", JSON.stringify({ placement: { bands, estimatedWords: 350, sampleSize: 12, suggestedBand: "2" } }))
+      .run();
+    const after = analysisSchema.parse(await (await send("POST", "/bridge/analyse", { text: "样例词7样例词8。" })).json());
+    expect(after.counts).toEqual({ known: 2, syllabus: 0, outside: 0 });
+    // Words of a band the placement didn't show as known stay new, and nothing is marked as mastered.
+    const band2 = records.find((r) => r.level === "2");
+    const other = analysisSchema.parse(await (await send("POST", "/bridge/analyse", { text: `${band2?.hanzi}。` })).json());
+    expect(other.counts.syllabus).toBe(1);
+    const mastery = await database.db.prepare("SELECT COUNT(*) AS n FROM mastery_states WHERE curriculum_item_id = ?1").bind(item(7)).first<{ n: number }>();
+    expect(mastery?.n).toBe(0);
+    await database.db.prepare("DELETE FROM assessment_runs WHERE id = 'placement-test'").run();
   });
 
   it("refuses a sentence without the word, and unknown items", async () => {

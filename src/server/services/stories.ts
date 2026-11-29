@@ -4,6 +4,7 @@
  * last one as a series. Questions come before the translation; reading time
  * is logged as input. Metered with the session's other model calls.
  */
+import { cleanSenses } from "../../shared/glosses";
 import { LINE_FIT, QUESTION_FIT, fitOutput } from "../../shared/model-output";
 import type { D1Database } from "@cloudflare/workers-types";
 import { coverage, coverageTarget, segment } from "../../shared/coverage";
@@ -133,7 +134,7 @@ ORDER BY source_id`,
   for (const r of rows.results) {
     if (out[r.hanzi]) continue;
     const sourced = r.definition && r.definition_provenance;
-    out[r.hanzi] = { pinyin: r.pinyin, definition: sourced ? r.definition : null, provenance: sourced ? r.definition_provenance : null };
+    out[r.hanzi] = { pinyin: r.pinyin, definition: sourced && r.definition ? cleanSenses(r.definition).slice(0, 3).join("; ") || r.definition : null, provenance: sourced ? r.definition_provenance : null };
   }
   return out;
 }

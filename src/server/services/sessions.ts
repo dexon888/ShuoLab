@@ -1,6 +1,6 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import { usageWarnings, getColloquialSource, type ColloquialChannel, type ColloquialRegister, type CurrencyStatus } from "../../shared/colloquial";
-import { HSK_BANDS, getEdition, isHskBand, type HskBand } from "../../shared/curriculum";
+import { HSK_BANDS, SYNTHETIC_EDITION_ID, getEdition, isHskBand, type HskBand } from "../../shared/curriculum";
 import { ACTIVITY_GAP_CAP_SECONDS } from "../../shared/debrief";
 import type { SessionMinutes, SessionStatus } from "../../shared/learning";
 import {
@@ -182,6 +182,13 @@ interface ColloquialRow {
 }
 
 /**
+ * Placeholder colloquial rows (the development fixture) are hidden once a
+ * real syllabus edition is active, so they never appear beside real HSK
+ * content (play-test fix C2).
+ */
+export const REAL_COLLOQUIAL_SQL = `source_key <> '${SYNTHETIC_EDITION_ID}' OR NOT EXISTS (SELECT 1 FROM curriculum_editions WHERE is_active = 1 AND id <> '${SYNTHETIC_EDITION_ID}')`;
+
+/**
  * At most one colloquial expression (SPEC §6.2 step 4). None at `low`. At
  * `normal` only expressions that are safe to say to anyone or casually, that
  * work out loud, and that are established. `high` also allows typed-only and
@@ -201,7 +208,7 @@ async function pickColloquial(
     .prepare(
       `SELECT id, source_key, term, pinyin, meaning_en, register, channel, currency_status
 FROM colloquial_expressions
-WHERE verification_status = 'verified' AND ${filter}
+WHERE verification_status = 'verified' AND ${filter} AND (${REAL_COLLOQUIAL_SQL})
 ORDER BY id`,
     )
     .all<ColloquialRow>();

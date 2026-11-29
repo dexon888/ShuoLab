@@ -990,3 +990,43 @@ learner sees, and answers that point at a dropped option, are still checked
 strictly. The task check's evidence quote is cut without an ellipsis so it
 stays an exact copy. Prepared readings are labelled, as prepared listening
 already was.
+
+## 139. Dictionary meanings are cleaned for learners where they are shown
+
+CC-CEDICT orders senses its own way and writes cross-references as
+繁|简[pin1 yin1], so the play-testers met 周 as "surname Zhou", 照片 as
+"photograph; CL:張|张[zhang1]" and a placement question whose key for 野 was
+"old variant of 野[ye3]". About one entry in eleven started that way. The
+stored definition and its credit are unchanged; where a meaning is shown
+(word lists, Introduce and Notice, review cards, stories, Real Mandarin,
+placement and band tests) it passes through one cleaner that drops
+surnames, variant and abbreviation pointers and pronunciation notes, turns
+cross-references into the simplified form, puts register-marked and long
+encyclopedic senses after plain ones, and turns pointer-only entries into
+"same as 面条". Every one of the 10,998 imported meanings still has a gloss.
+The cleaner can't choose the sense a context needs (空 kòng "free time");
+that would need a model and is left for later.
+
+## 140. Placeholder data stays with placeholder data
+
+The development fixture's colloquial rows ("样例口语1 / placeholder meaning")
+appeared in real sessions because the owner's local database holds both the
+fixture and the real syllabus. They are now hidden wherever a real edition
+is active, in sessions and on the colloquial page, and shown as before when
+only placeholder vocabulary is loaded. The summary no longer mentions the
+build plan, and saving any preference ends Today's set-up prompt.
+
+## 141. Placement results count as known words, not as mastery
+
+The play-testers took placement, got the right band, and were then told
+that 你, 我 and 去 were new: placement fed nothing but the study band, so
+Real Mandarin showed an HSK 2 learner's text as 0% known and the tutor and
+stories were pitched as if they knew no words. The latest placement's
+bands, counted up from HSK 1 while each is at least 80% known after the
+guessing correction, now join the known words used for pitching and for
+coverage. They are not mastery: a placement guess is not recall, so they
+get no review cards and don't change HSK coverage on Progress. Every choice
+question in a test can now be answered "I don't know", which scores as
+wrong without the chance of a lucky guess; the play-testers' estimates were
+inflated by guessable compounds (an HSK 4–5 learner was put at about 6,900
+words).

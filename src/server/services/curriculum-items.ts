@@ -1,3 +1,4 @@
+import { cleanSenses, learnerGloss } from "../../shared/glosses";
 import type { D1Database } from "@cloudflare/workers-types";
 import { and, asc, count, desc, eq, getTableColumns, gt, ne, sql, type SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
@@ -36,10 +37,6 @@ function stateOf(rank: number | null | undefined): MasteryState {
 }
 
 /** The first sense of a sourced meaning, short enough for a list row. */
-function shortGloss(definition: string): string {
-  const first = definition.split(";")[0]?.trim() ?? definition;
-  return first.length > 40 ? `${first.slice(0, 39)}…` : first;
-}
 
 function toSummary(row: ItemRow): CurriculumItemSummary {
   return {
@@ -57,7 +54,7 @@ function toSummary(row: ItemRow): CurriculumItemSummary {
     note:
       row.itemType === "vocab"
         ? row.definition && row.definitionProvenance
-          ? shortGloss(row.definition)
+          ? learnerGloss(row.definition)
           : null
         : itemNote(parseItemDetails(row.itemType as ItemType, row.metadataJson)),
   };
@@ -274,7 +271,8 @@ export async function getCurriculumItem(
       ...toSummary(row),
       entryRaw: row.entryRaw,
       sourcePdfPage: row.sourcePdfPage,
-      definition: row.definition,
+      // Cleaned for learners (no surnames first, variants or dictionary notation); the stored text is unchanged.
+      definition: row.definition ? cleanSenses(row.definition).join("; ") || row.definition : null,
       // A definition is never shown without saying where it came from.
       definitionProvenance: row.definition ? row.definitionProvenance : null,
       details: parseItemDetails(row.itemType as ItemType, row.metadataJson),

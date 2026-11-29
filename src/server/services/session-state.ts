@@ -3,6 +3,7 @@
  * summary. Every transition is a single conditional UPDATE, so repeating a
  * request, or sending it from two devices, leaves the session in one state.
  */
+import { cleanSenses } from "../../shared/glosses";
 import type { D1Database } from "@cloudflare/workers-types";
 import {
   MAX_DEBRIEF_CORRECTIONS,
@@ -75,7 +76,7 @@ WHERE st.session_id = ?1 AND ci.definition IS NOT NULL AND ci.definition_provena
     )
     .bind(sessionId)
     .all<{ id: string; definition: string; definition_provenance: string }>();
-  return Object.fromEntries(rows.results.map((r) => [r.id, { definition: r.definition, provenance: r.definition_provenance }]));
+  return Object.fromEntries(rows.results.map((r) => [r.id, { definition: cleanSenses(r.definition).slice(0, 3).join("; ") || r.definition, provenance: r.definition_provenance }]));
 }
 
 const ENDED = "This session has ended. Start a new one from Today.";
