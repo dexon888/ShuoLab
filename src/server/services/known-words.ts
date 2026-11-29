@@ -1,9 +1,12 @@
 /**
  * What the learner has met (SPEC §2.6 rule 4): every word a live session
- * targeted (stretch excepted) or that has any evidence. Used to pitch the
+ * targeted (stretch excepted) or that has any evidence, and the words of the
+ * bands the latest placement test showed as known. Used to pitch the
  * tutor's replies and generated texts, and to measure their coverage.
  */
 import type { D1Database } from "@cloudflare/workers-types";
+import { placementKnownBands } from "../../shared/assessment";
+import type { HskBand } from "../../shared/curriculum";
 
 const vocabularyCache = new Map<string, Set<string>>();
 
@@ -41,7 +44,34 @@ GROUP BY ci.hanzi ORDER BY MAX(at) DESC`,
     .bind(sessionId ?? "")
     .all<{ hanzi: string }>();
   const recent = rows.results.map((r) => r.hanzi);
-  return { set: new Set(recent), recent };
+  const set = new Set(recent);
+  for (const w of await placementWords(d1)) set.add(w);
+  return { set, recent };
+}
+
+/**
+ * The words of the bands the latest placement test showed as known (play-test
+ * fix C3): an HSK 2 learner's 你, 我 and 去 count as known for pitching texts
+ * and measuring coverage. They are not mastery and get no review cards.
+ */
+export async function placementWords(d1: D1Database): Promise<string[]> {
+  const run = await d1
+    .prepare("SELECT edition_id, results_json FROM assessment_runs WHERE kind = 'placement' AND finished_at IS NOT NULL ORDER BY finished_at DESC LIMIT 1")
+    .first<{ edition_id: string; results_json: string }>();
+  if (!run) return [];
+  let bands: HskBand[];
+  try {
+    const p = (JSON.parse(run.results_json) as { placement?: { bands?: { band: HskBand; known: number; total: number }[] } }).placement;
+    bands = placementKnownBands(p?.bands ?? []);
+  } catch {
+    return [];
+  }
+  if (bands.length === 0) return [];
+  const rows = await d1
+    .prepare("SELECT DISTINCT hanzi FROM curriculum_items WHERE edition_id = ?1 AND item_type = 'vocab' AND hsk_band IN (SELECT value FROM json_each(?2))")
+    .bind(run.edition_id, JSON.stringify(bands))
+    .all<{ hanzi: string }>();
+  return rows.results.map((r) => r.hanzi);
 }
 
 /** Mean length, in Chinese characters, of the learner's recent turns. */

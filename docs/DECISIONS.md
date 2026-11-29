@@ -1015,3 +1015,18 @@ fixture and the real syllabus. They are now hidden wherever a real edition
 is active, in sessions and on the colloquial page, and shown as before when
 only placeholder vocabulary is loaded. The summary no longer mentions the
 build plan, and saving any preference ends Today's set-up prompt.
+
+## 141. Placement results count as known words, not as mastery
+
+The play-testers took placement, got the right band, and were then told
+that 你, 我 and 去 were new: placement fed nothing but the study band, so
+Real Mandarin showed an HSK 2 learner's text as 0% known and the tutor and
+stories were pitched as if they knew no words. The latest placement's
+bands, counted up from HSK 1 while each is at least 80% known after the
+guessing correction, now join the known words used for pitching and for
+coverage. They are not mastery: a placement guess is not recall, so they
+get no review cards and don't change HSK coverage on Progress. Every choice
+question in a test can now be answered "I don't know", which scores as
+wrong without the chance of a lucky guess; the play-testers' estimates were
+inflated by guessable compounds (an HSK 4–5 learner was put at about 6,900
+words).

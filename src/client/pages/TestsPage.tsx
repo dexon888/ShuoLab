@@ -4,7 +4,7 @@
  */
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { PLACEMENT_PER_BAND, PROMOTION_RECALLED, PROMOTION_TEST_SCORE, type Assessment, type Promotion, type TestQuestion } from "../../shared/assessment";
+import { DONT_KNOW, PLACEMENT_PER_BAND, PROMOTION_RECALLED, placementKnownBands, PROMOTION_TEST_SCORE, type Assessment, type Promotion, type TestQuestion } from "../../shared/assessment";
 import { HSK_BANDS, type HskBand } from "../../shared/curriculum";
 import { defaultSettings } from "../../shared/settings";
 import { AsyncStatus } from "../components/AsyncStatus";
@@ -80,7 +80,7 @@ export function TestsPage() {
       <Section title="Where to start">
         <p className="mb-3">
           Not sure which band to study? The placement test asks {PLACEMENT_PER_BAND} words from every band and suggests one,
-          with an estimate of how many words you know.
+          with an estimate of how many words you know. Choose "I don't know" rather than guess: guesses make the estimate too high.
         </p>
         <button type="button" disabled={startTest.isPending} onClick={() => start("placement")} className="min-h-11 rounded-md border border-cobalt px-5 font-semibold text-cobalt disabled:opacity-60">
           Take the placement test
@@ -185,9 +185,14 @@ function Question({
           {q.options.map((o, i) => (
             <label key={i} className="flex min-h-11 items-center gap-2">
               <input type="radio" name={`q-${q.index}`} checked={value === i} disabled={done !== null} onChange={() => onChange(i)} />
-              <span lang="zh-Hans">{o}</span>
+              <span lang={/\p{Script=Han}/u.test(o) ? "zh-Hans" : undefined}>{o}</span>
             </label>
           ))}
+          {/* Not knowing is an answer: it keeps guesses out of the estimate. */}
+          <label className="flex min-h-11 items-center gap-2 text-mist">
+            <input type="radio" name={`q-${q.index}`} checked={value === DONT_KNOW} disabled={done !== null} onChange={() => onChange(DONT_KNOW)} />
+            <span>I don't know</span>
+          </label>
         </div>
       ) : (
         <div className="mt-2">
@@ -247,11 +252,18 @@ function Question({
 
 function PlacementResult({ placement }: { placement: NonNullable<NonNullable<Assessment["results"]>["placement"]> }) {
   const update = useUpdateSettings();
+  const known = placementKnownBands(placement.bands);
   return (
     <div className="mt-3">
       <p>
         About <span className="font-semibold tabular-nums">{placement.estimatedWords.toLocaleString("en-US")}</span> syllabus words known, estimated from {placement.sampleSize} questions (corrected for guessing).
       </p>
+      {known.length > 0 ? (
+        <p className="mt-1">
+          The words of {known.length === 1 ? bandName(known[0] ?? "1") : `${bandName(known[0] ?? "1")} to ${bandName(known.at(-1) ?? "1")}`} now count as known when ShuoLab pitches texts and checks how much of
+          a text you know. They aren't marked as mastered and get no review cards.
+        </p>
+      ) : null}
       <ul className="mt-2 space-y-1">
         {placement.bands.map((b) => (
           <li key={b.band}>

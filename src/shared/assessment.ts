@@ -6,7 +6,7 @@
  * pass. Keys built from an unverified source are labelled as such.
  */
 import { z } from "zod";
-import { HSK_BANDS } from "./curriculum";
+import { HSK_BANDS, type HskBand } from "./curriculum";
 import { SKILLS } from "./learning";
 
 export const ASSESSMENT_KINDS = ["band_test", "checkpoint", "placement"] as const;
@@ -29,6 +29,25 @@ export const TEST_SIZES: Readonly<Record<QuestionKind, number>> = {
 export const PLACEMENT_PER_BAND = 6;
 /** A band counts as known in placement at this share, after correcting for guessing. */
 export const PLACEMENT_KNOWN = 0.8;
+
+/** The answer for "I don't know": scored as wrong, and better than a guess for the estimate. */
+export const DONT_KNOW = "dont_know";
+
+/**
+ * Bands a placement shows as known: from HSK 1 up, while each is at least
+ * PLACEMENT_KNOWN known after correcting for guessing (play-test fix C3).
+ * Their words then count as known for pitching and coverage, never as
+ * mastery: a placement guess is not recall.
+ */
+export function placementKnownBands(bands: readonly { band: HskBand; known: number; total: number }[]): HskBand[] {
+  const out: HskBand[] = [];
+  for (const band of HSK_BANDS) {
+    const b = bands.find((x) => x.band === band);
+    if (!b || b.total === 0 || b.known < PLACEMENT_KNOWN) break;
+    out.push(band);
+  }
+  return out;
+}
 /** Promotion: this share of the band's words recalled in reading, and this many passed band tests. */
 export const PROMOTION_RECALLED = 0.8;
 export const PROMOTION_TEST_SCORE = 0.8;

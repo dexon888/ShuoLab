@@ -75,6 +75,9 @@ describe("tests (SPEC §6.5, FR-027)", () => {
     });
     expect(await screen.findByText(/Unverified key/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("radio", { name: "yàng 1" }));
+    // Every choice question can be answered "I don't know" (play-test fix C3); a change of mind replaces it.
+    expect(screen.getAllByRole("radio", { name: "I don't know" })).toHaveLength(2);
+    await userEvent.click(screen.getAllByRole("radio", { name: "I don't know" })[1] as HTMLElement);
     await userEvent.click(screen.getByRole("radio", { name: "了" }));
     await userEvent.type(screen.getByLabelText("Your answer to question 3"), "我今天学了很多。");
     await userEvent.click(screen.getByRole("button", { name: "Finish and score" }));
