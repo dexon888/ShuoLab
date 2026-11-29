@@ -2,6 +2,7 @@
  * Fake providers for local development and tests. They make no network calls,
  * cost nothing, and are deterministic. They are never used in production.
  */
+import { ANSWER_CHECK_FORMAT_NAME } from "../../shared/answer-check";
 import { SPEECH_TOKEN_REUSE_SECONDS } from "../../shared/speech";
 import { MATERIALS_FORMAT_NAME, type MaterialsOutput } from "../../shared/lesson";
 import { LISTENING_FORMAT_NAME, type ListeningOutput } from "../../shared/listening";
@@ -177,7 +178,9 @@ export class FakeTutorProvider implements TutorProvider {
             ? fakeTaskCheckOutput(request)
             : request.format?.name === STORY_FORMAT_NAME
               ? fakeStoryOutput(request)
-              : fakeTutorOutput(request);
+              : request.format?.name === ANSWER_CHECK_FORMAT_NAME
+                ? { corrections: [], natural_version_zh: null }
+                : fakeTutorOutput(request);
     const text = this.options.respond ? this.options.respond(request) : JSON.stringify(builtIn);
     return { text, usage };
   }

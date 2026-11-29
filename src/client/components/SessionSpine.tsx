@@ -3,6 +3,7 @@
  * practice, conversation, write, summary — one step at a time, in order,
  * all on the session's topic and aimed at its task.
  */
+import type { AnswerReview } from "../../shared/answer-check";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import type { SessionStateResponse } from "../../shared/debrief";
@@ -383,6 +384,47 @@ function ChecksList({ checks }: { checks: { id: string; label: string; met: bool
   );
 }
 
+/** The tutor's corrections of one answer (play-test fix C4). */
+function AnswerReviewView({ review }: { review: AnswerReview | null }) {
+  if (!review) return null;
+  return (
+    <div className="mt-2 border-l-4 border-cobalt bg-wash px-4 py-3">
+      {review.corrections.length > 0 ? (
+        <>
+          <p className="font-medium">Corrections</p>
+          <ul className="mt-1 space-y-1">
+            {review.corrections.map((c, i) => (
+              <li key={i}>
+                <span lang="zh-Hans" className="line-through decoration-seal">
+                  {c.original}
+                </span>{" "}
+                →{" "}
+                <span lang="zh-Hans" className="font-semibold">
+                  {c.corrected}
+                </span>
+                {c.noteEn ? <span className="block text-sm text-mist">{c.noteEn}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p className="font-medium">No mistakes found.</p>
+      )}
+      {review.natural ? (
+        <p className="mt-2">
+          <span className="text-sm text-mist">More natural: </span>
+          <span lang="zh-Hans" className="text-lg">
+            {review.natural}
+          </span>
+        </p>
+      ) : null}
+      <p className="mt-2 text-sm text-mist">
+        {review.standIn ? "From the practice stand-in, which checks nothing." : "From the tutor, a language model: a guide that can be wrong. It doesn't change your progress."}
+      </p>
+    </div>
+  );
+}
+
 function PracticePrompt({ sessionId, index, prompt, ended }: { sessionId: string; index: number; prompt: LessonMaterials["practice"][number]; ended: boolean }) {
   const send = useAnswerPractice(sessionId);
   const [text, setText] = useState(prompt.result?.answer ?? "");
@@ -418,8 +460,15 @@ function PracticePrompt({ sessionId, index, prompt, ended }: { sessionId: string
       </form>
       {prompt.result ? (
         <div role="status" className="mt-2">
-          <p className="font-medium">{prompt.result.passed ? "Good: it uses the pattern." : "Not yet. Try again with the pattern."}</p>
+          <p className="font-medium">
+            {prompt.result.passed
+              ? (prompt.result.review?.corrections.length ?? 0) > 0
+                ? "It uses the pattern, with mistakes to fix below."
+                : "Good: it uses the pattern."
+              : "Not yet. Try again with the pattern."}
+          </p>
           <ChecksList checks={prompt.result.checks} />
+          <AnswerReviewView review={prompt.result.review} />
           {prompt.modelAnswerZh ? (
             <p className="mt-1 text-mist">
               One way to say it: <span lang="zh-Hans">{prompt.modelAnswerZh}</span>
@@ -492,6 +541,7 @@ function Writing({ sessionId, plan, materials, ended }: { sessionId: string; pla
         <div role="status">
           <p className="font-medium">{w.result.passed ? "All criteria met." : "Some criteria are not met yet. You can revise and check again."}</p>
           <ChecksList checks={w.result.checks} />
+          <AnswerReviewView review={w.result.review} />
           <RubricLine plan={plan} answer={w.result.answer} />
         </div>
       ) : null}

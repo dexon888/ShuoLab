@@ -3,6 +3,7 @@
  * session spine and its time budget, and the contracts for the material the
  * spine needs (reading, guided practice, writing).
  */
+import { answerReviewSchema } from "./answer-check";
 import { z } from "zod";
 import { HSK_BANDS } from "./curriculum";
 import type { SessionMinutes, Skill } from "./learning";
@@ -310,6 +311,8 @@ export const attemptResultSchema = z.object({
   checks: z.array(writingCriterionSchema.extend({ met: z.boolean() })),
   passed: z.boolean(),
   at: z.string(),
+  /** The tutor's corrections (play-test fix C4); null when it wasn't asked or couldn't answer. Never marks progress. */
+  review: answerReviewSchema.nullable().default(null),
 });
 export type AttemptResult = z.infer<typeof attemptResultSchema>;
 

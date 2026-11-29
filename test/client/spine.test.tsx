@@ -138,6 +138,7 @@ function open(step: string, state: Partial<SessionStateResponse> = {}, routes: R
               result: {
                 answer: (body as { answer: string }).answer,
                 mode: "typed",
+                review: { corrections: [{ original: "走路来", corrected: "走着来", noteEn: "Use 着 for the manner of coming." }], natural: "我是走着来的。", standIn: false },
                 passed: true,
                 at: "2026-03-04T10:05:00.000Z",
                 checks: [
@@ -157,6 +158,7 @@ function open(step: string, state: Partial<SessionStateResponse> = {}, routes: R
             result: {
               answer: (body as { answer: string }).answer,
               mode: "typed",
+              review: null,
               passed: false,
               at: "2026-03-04T10:06:00.000Z",
               checks: [
@@ -227,7 +229,13 @@ describe("the session spine (SPEC §5.3)", () => {
     const practice = await step("Guided practice");
     await userEvent.type(practice.getByLabelText("Your answer to prompt 1"), "我是走路来的。");
     await userEvent.click(practice.getByRole("button", { name: "Check" }));
-    expect(await practice.findByText("Good: it uses the pattern.")).toBeInTheDocument();
+    // The pattern is there, but the tutor's corrections come first (play-test fix C4).
+    expect(await practice.findByText("It uses the pattern, with mistakes to fix below.")).toBeInTheDocument();
+    expect(practice.getByText("走路来")).toHaveClass("line-through");
+    expect(practice.getByText("走着来")).toBeInTheDocument();
+    expect(practice.getByText("Use 着 for the manner of coming.")).toBeInTheDocument();
+    expect(practice.getByText("我是走着来的。")).toBeInTheDocument();
+    expect(practice.getByText(/a guide that can be wrong. It doesn't change your progress/)).toBeInTheDocument();
     expect(practice.getByText("我是坐车来的。")).toBeInTheDocument();
     expect(practice.getByText(/Typed answers count as writing practice/)).toBeInTheDocument();
     expect(calls).toEqual([{ url: "practice", body: { index: 0, answer: "我是走路来的。", mode: "typed" } }]);
@@ -247,7 +255,7 @@ describe("the session spine (SPEC §5.3)", () => {
   it("summary: says where the grammar point was used so far", async () => {
     open("summary", {
       materials: materials({
-        writing: { ...materials().writing, result: { answer: "x", mode: "typed", passed: true, at: "2026-03-04T10:06:00.000Z", checks: [{ id: `grammar:${GRAMMAR}`, label: "Uses 是……的", met: true }] } },
+        writing: { ...materials().writing, result: { answer: "x", mode: "typed", review: null, passed: true, at: "2026-03-04T10:06:00.000Z", checks: [{ id: `grammar:${GRAMMAR}`, label: "Uses 是……的", met: true }] } },
       }),
     });
     const summary = await step("Summary");

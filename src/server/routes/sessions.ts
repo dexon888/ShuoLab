@@ -98,12 +98,12 @@ export function createSessionRoutes(deps: SessionRouteDeps = {}) {
     .post("/:id/materials/practice", async (c) => {
       const parsed = practiceAnswerRequestSchema.safeParse(await readJsonBody(c.req.raw));
       if (!parsed.success) throw new ApiError("BAD_REQUEST", 'Send {"index": 0, "answer": "…", "mode": "typed" or "spoken"}.');
-      return c.json(await answerPractice(c.env.DB, c.req.param("id"), parsed.data.index, parsed.data.answer, parsed.data.mode));
+      return c.json(await answerPractice(c.env.DB, c.req.param("id"), parsed.data.index, parsed.data.answer, parsed.data.mode, new Date(), tutorFor(c.env)));
     })
     .post("/:id/materials/writing", async (c) => {
       const parsed = writingAnswerRequestSchema.safeParse(await readJsonBody(c.req.raw));
       if (!parsed.success) throw new ApiError("BAD_REQUEST", 'Send {"answer": "…"} with up to 1,000 characters.');
-      return c.json(await answerWriting(c.env.DB, c.req.param("id"), parsed.data.answer));
+      return c.json(await answerWriting(c.env.DB, c.req.param("id"), parsed.data.answer, new Date(), tutorFor(c.env)));
     })
     // The task check (SPEC §6.1): judged once after the session is finished.
     .get("/:id/task-check", async (c) => c.json({ check: await getTaskCheck(c.env.DB, c.req.param("id")) }))

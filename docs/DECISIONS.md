@@ -1030,3 +1030,20 @@ question in a test can now be answered "I don't know", which scores as
 wrong without the chance of a lucky guess; the play-testers' estimates were
 inflated by guessable compounds (an HSK 4–5 learner was put at about 6,900
 words).
+
+## 142. Practice and writing answers get the tutor's corrections, which never mark progress
+
+Rule checks can see that an answer uses the pattern, today's words and
+enough characters, but not that it is wrong: the play-testers' 一个照片,
+我是美国, 他得性格 and 说不出来话 all passed, and "小林 has 本" counted as an
+answer in Chinese. After the rule checks, each guided-practice and writing
+answer is now sent to the tutor model, which lists up to four real
+mistakes (grammar, word order, measure words, aspect, complements, wrong
+words, homophones typed by mistake such as 在/再 and 的/得/地, register) and
+gives a natural version. A correction is kept only if it quotes the
+learner's own words. The review is shown under the answer as the tutor's
+view, labelled as a model that can be wrong; like all model feedback it
+does not change mastery or evidence (SPEC §6). It is best effort: past the
+spending or rate limits, or if the model fails, the answer is saved
+without one. The "answers in Chinese" check now needs more Chinese
+characters than Latin letters.

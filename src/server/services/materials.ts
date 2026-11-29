@@ -4,6 +4,8 @@
  * the plan's grammar and words, and kept. Answers are checked by fixed
  * criteria in code, never by the model, and recorded as practice attempts.
  */
+import { reviewAnswer } from "./answer-check";
+import { latinLetters } from "../../shared/answer-check";
 import { LINE_FIT, QUESTION_FIT, fitOutput } from "../../shared/model-output";
 import type { D1Database } from "@cloudflare/workers-types";
 import {
@@ -219,7 +221,8 @@ export function checkPractice(plan: SessionPlan, grammarId: string | null, answe
   const g = grammarId ? plan.grammar.find((x) => x.itemId === grammarId) : undefined;
   const checks = [
     ...(g ? [{ id: `grammar:${g.itemId}`, label: `Uses ${g.name}`, met: usesGrammar(answer, grammarMarkers(g.name)) }] : []),
-    { id: "chinese", label: "Answers in Chinese", met: countHan(answer) >= 2 },
+    // English or pinyin is not an answer in Chinese (play-test: "小林 has 本" passed).
+    { id: "chinese", label: "Answers in Chinese characters", met: countHan(answer) >= 2 && latinLetters(answer) <= countHan(answer) },
   ];
   return { checks, passed: checks.every((c) => c.met) };
 }
@@ -446,6 +449,7 @@ export async function answerPractice(
   answer: string,
   mode: "spoken" | "typed",
   now: Date = new Date(),
+  provider?: TutorProvider,
 ): Promise<MaterialsResponse> {
   const session = await getSession(d1, sessionId);
   assertOpen(session);
@@ -456,7 +460,8 @@ export async function answerPractice(
   const results = readJson<(AttemptResult | null)[]>(row.practice_json, []);
   const at = now.toISOString();
   const { checks, passed } = checkPractice(session.plan, prompt.grammarId, answer);
-  results[index] = { answer, mode, checks, passed, at };
+  const review = await reviewAnswer(d1, provider, session, { zh: prompt.promptZh, en: prompt.promptEn }, answer, now);
+  results[index] = { answer, mode, checks, passed, at, review };
   // A typed answer is writing evidence, never speaking (SPEC §5.5).
   const skill = mode === "spoken" ? "speaking" : "writing";
   await d1.batch([
@@ -471,13 +476,15 @@ export async function answerPractice(
 }
 
 /** Checks the written task by fixed criteria; each grammar point and word used counts as writing evidence. */
-export async function answerWriting(d1: D1Database, sessionId: string, answer: string, now: Date = new Date()): Promise<MaterialsResponse> {
+export async function answerWriting(d1: D1Database, sessionId: string, answer: string, now: Date = new Date(), provider?: TutorProvider): Promise<MaterialsResponse> {
   const session = await getSession(d1, sessionId);
   assertOpen(session);
-  await ready(d1, session);
+  const row = await ready(d1, session);
   const at = now.toISOString();
   const { checks, passed, used } = checkWriting(session.plan, answer);
-  const result: AttemptResult = { answer, mode: "typed", checks, passed, at };
+  const stored = readJson<Stored | null>(row.content_json, null);
+  const review = await reviewAnswer(d1, provider, session, { zh: stored?.writing.promptZh ?? "", en: stored?.writing.promptEn ?? "" }, answer, now);
+  const result: AttemptResult = { answer, mode: "typed", checks, passed, at, review };
   const usedIds = session.plan.targets.filter((t) => used.includes(t.hanzi)).map((t) => t.itemId);
   await d1.batch([
     d1.prepare("UPDATE session_materials SET writing_json = ?2 WHERE session_id = ?1").bind(session.id, JSON.stringify(result)),
