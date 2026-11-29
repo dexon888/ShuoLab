@@ -187,14 +187,17 @@ export function listeningSpeakingShare(activities: readonly PlanActivity[]): num
   return total === 0 ? 0 : oral / total;
 }
 
+/** Building a formatter is slow, and a 90-day window needs hundreds of dates: one per time zone. */
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
+
 /** The owner's calendar date in their time zone, as YYYY-MM-DD. */
 export function localStudyDate(now: Date, timeZone: string): string {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(now);
+  let format = dateFormats.get(timeZone);
+  if (!format) {
+    format = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" });
+    dateFormats.set(timeZone, format);
+  }
+  const parts = format.formatToParts(now);
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
   return `${get("year")}-${get("month")}-${get("day")}`;
 }

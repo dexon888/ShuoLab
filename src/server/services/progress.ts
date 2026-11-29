@@ -15,12 +15,11 @@ const DAY_MS = 86_400_000;
 
 /** The last `days` calendar dates in the time zone, oldest first, ending today. */
 export function windowDates(now: Date, days: number, timeZone: string): string[] {
-  const dates = new Set<string>();
-  // Stepping back in hours, not days, is safe across daylight-saving changes.
-  for (let h = 0; dates.size < days && h < (days + 2) * 24; h += 1) {
-    dates.add(localStudyDate(new Date(now.getTime() - h * 3_600_000), timeZone));
-  }
-  return [...dates].slice(0, days).reverse();
+  // Today's date in the owner's zone, then calendar days counted back from it:
+  // calendar arithmetic needs no time zone, so daylight-saving changes can't skip or repeat a day.
+  const [y, m, d] = localStudyDate(now, timeZone).split("-").map(Number);
+  const today = Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1);
+  return Array.from({ length: days }, (_, i) => new Date(today - (days - 1 - i) * DAY_MS).toISOString().slice(0, 10));
 }
 
 function emptyCounts(): SkillCounts {
@@ -175,6 +174,15 @@ export async function getProgressSummary(d1: D1Database, days: ProgressWindow, n
   // Events are counted over the same span as a rolling period ending now.
   const since = new Date(now.getTime() - days * DAY_MS).toISOString();
 
+  // The parts that don't depend on each other run at once: each is its own round trip.
+  const extras = Promise.all([
+    coverage(d1),
+    sections(d1),
+    skillBalance(d1, since),
+    meaningfulDays(d1, since, timezone, dates),
+    d1.prepare("SELECT COALESCE(SUM(minutes), 0) AS m FROM stories WHERE finished_at >= ?1").bind(since).first<{ m: number }>(),
+    d1.prepare("SELECT COALESCE(SUM(minutes), 0) AS m FROM input_log WHERE day >= ?1 AND day <= ?2").bind(from, to).first<{ m: number }>(),
+  ]);
   const [minutes, sessions, listening, turns, reviews] = await d1.batch<Record<string, unknown>>([
     d1
       .prepare("SELECT local_study_date AS date, SUM(actual_seconds) AS seconds FROM sessions WHERE local_study_date BETWEEN ?1 AND ?2 GROUP BY 1")
@@ -217,6 +225,7 @@ FROM review_events WHERE created_at >= ?1`,
   const r = (reviews?.results[0] ?? {}) as { n: number; recalled: number | null; average: number | null };
   const checks = l.checks ?? 0;
   const ratings = r.n ?? 0;
+  const [hsk, sectionRows, balance, meaningful, story, outside] = await extras;
 
   return {
     generatedAt: now.toISOString(),
@@ -244,12 +253,12 @@ FROM review_events WHERE created_at >= ?1`,
       recallRate: rateOrNull(r.recalled ?? 0, ratings),
       averageRating: ratings >= MIN_OBSERVATIONS && r.average !== null ? Math.round(r.average * 100) / 100 : null,
     },
-    hsk: await coverage(d1),
-    sections: await sections(d1),
-    skillBalance: await skillBalance(d1, since),
-    meaningfulDays: await meaningfulDays(d1, since, timezone, dates),
-    inputMinutes: ((await d1.prepare("SELECT COALESCE(SUM(minutes), 0) AS m FROM stories WHERE finished_at >= ?1").bind(since).first<{ m: number }>())?.m ?? 0),
-    outsideMinutes: ((await d1.prepare("SELECT COALESCE(SUM(minutes), 0) AS m FROM input_log WHERE day >= ?1 AND day <= ?2").bind(from, to).first<{ m: number }>())?.m ?? 0),
+    hsk,
+    sections: sectionRows,
+    skillBalance: balance,
+    meaningfulDays: meaningful,
+    inputMinutes: story?.m ?? 0,
+    outsideMinutes: outside?.m ?? 0,
   };
 }
 

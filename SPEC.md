@@ -792,6 +792,8 @@ Implement §2.6 rules 1–7: the sound-system on-ramp, sourced meanings and the 
 ### Phase 7 — Zero to fluent, skills
 Shadowing with pronunciation assessment (§7.3 promoted), speaking fluency tasks (retelling, timed narration) with speech-rate and pause measures, the character system (components, phonetic series, frequency order, homophone choice, optional stroke check kept apart from "typed"), a bridge to real Mandarin (paste a text to see coverage and mine sentences; an outside-input log), and measurement fixes (vocabulary size over time, rubric-scored writing).
 
+**Gate:** FR-039 to FR-043 satisfied with tests; every score is labelled with what it measures and its sample, none is presented as an HSK result, and no audio is stored.
+
 ### Phase 8 — Later
 Progress toward the operational definition of fluent (§2.6) with external anchors, tutor memory of the learner, 5-minute days and a review cap, a frequency track beyond HSK, licensed native audio, pronunciation drills of FR-021, deeper analytics, and optional offline recall review.
 

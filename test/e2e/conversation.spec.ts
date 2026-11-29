@@ -328,6 +328,8 @@ test("notice, read, guided practice and write: the rest of the session's steps (
   await write.getByLabel("Your writing").fill("我今天学了很多新词，我觉得很有意思，明天还想学。");
   await write.getByRole("button", { name: "Check my writing" }).click();
   await expect(write.getByText(/At least \d+ Chinese characters: yes/)).toBeVisible();
+  // The rubric Progress tracks (FR-043), scored by rule.
+  await expect(write.getByText(/^Rubric:/)).toContainText(/\d of [68] \(words \d/);
   await expectNoSidewaysScroll(page, "on the writing step");
 
   // Everything is on the server, once.
@@ -382,7 +384,9 @@ test("progress: practice, communication and coverage, each with its sample (SPEC
   await expect(page.getByText(/Generated placeholder words for testing, not HSK content/)).toBeVisible();
   await expectNoSidewaysScroll(page, "on the progress page");
 
-  await page.getByText("Show as a table").click();
+  // The practice chart's table; Vocabulary size has one of its own once a word is recalled.
+  await page.getByRole("region", { name: "Practice time" }).getByText("Show as a table").click();
+  await expect(page.getByRole("region", { name: "Vocabulary size" })).toBeVisible();
   await page.getByRole("button", { name: "7 days" }).click();
   await expect(page.getByRole("button", { name: "7 days" })).toHaveAttribute("aria-pressed", "true");
 

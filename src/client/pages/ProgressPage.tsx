@@ -6,7 +6,9 @@ import { AsyncStatus } from "../components/AsyncStatus";
 import { PageHeader } from "../components/PageHeader";
 import { PracticeChart } from "../components/PracticeChart";
 import { Section } from "../components/Section";
-import { useFluency, usePronunciationSummary, useProgressSummary } from "../hooks/queries";
+import { useFluency, useMeasures, usePronunciationSummary, useProgressSummary } from "../hooks/queries";
+import { RUBRIC_DIMENSIONS, RUBRIC_LABELS, type WritingTrend } from "../../shared/measures";
+import { VocabularyChart } from "../components/VocabularyChart";
 import { MEASURE_NOTE, Measures } from "./FluencyPage";
 import { SCORE_NOTE } from "../components/ShadowPanel";
 
@@ -153,6 +155,10 @@ function Summary({ s }: { s: ProgressSummary }) {
         )}
       </Section>
 
+      <VocabularySize />
+
+      <Writing />
+
       <Pronunciation />
 
       <Fluency />
@@ -188,6 +194,80 @@ function Summary({ s }: { s: ProgressSummary }) {
         <p className="mt-2 text-sm text-mist">Attempts are review ratings, guided practice, writing and grammar used in conversation. Typed answers count as writing.</p>
       </Section>
     </>
+  );
+}
+
+/** Words recalled at least once, week by week, beside placement estimates (FR-043). */
+function VocabularySize() {
+  const m = useMeasures();
+  if (!m.data) return null;
+  const { weeks, placements } = m.data.vocabulary;
+  const latest = weeks.at(-1)?.recalled ?? 0;
+  return (
+    <Section title="Vocabulary size">
+      <p className="mb-3">
+        <span className="font-semibold tabular-nums">{latest}</span> syllabus {latest === 1 ? "word" : "words"} recalled at least once in a review, test or task, by the end of each week.
+        This counts words you have shown you know, not every word you have met.
+      </p>
+      {latest > 0 ? <VocabularyChart weeks={weeks} /> : <p className="text-mist">None yet: a word counts once you recall it in a review, test or task.</p>}
+      {placements.length > 0 ? (
+        <>
+          <p className="mt-4 font-medium">Placement estimates</p>
+          <ul className="mt-1 space-y-1">
+            {placements.map((p) => (
+              <li key={p.at}>
+                {p.at.slice(0, 10)}: about <span className="tabular-nums">{p.estimatedWords.toLocaleString("en-US")}</span> words, from {p.sampleSize} questions
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1 text-sm text-mist">An estimate from a sample, corrected for guessing; a different measure from the count above.</p>
+        </>
+      ) : (
+        <p className="mt-3 text-sm text-mist">
+          A{" "}
+          <Link to="/tests" className="font-medium text-cobalt underline">
+            placement test
+          </Link>{" "}
+          adds an estimate of all the words you know, met here or not.
+        </p>
+      )}
+    </Section>
+  );
+}
+
+function trendLine(t: WritingTrend): string {
+  return `${Math.round(t.share * 100)}% of the rubric, ${t.chars} characters on average${t.grammarShare === null ? "" : `, the planned pattern used in ${Math.round(t.grammarShare * 100)}%`}`;
+}
+
+/** The written task, scored by a stated rubric (FR-043). */
+function Writing() {
+  const m = useMeasures();
+  if (!m.data || m.data.writing.tasks === 0) return null;
+  const { recent, earlier, tasks } = m.data.writing;
+  return (
+    <Section title="Writing">
+      {recent ? (
+        <p>
+          Last {plural(recent.sample, "written task", "written tasks")}: {trendLine(recent)}.
+        </p>
+      ) : (
+        <p>Insufficient evidence: {plural(tasks, "written task", "written tasks")} of the 3 needed.</p>
+      )}
+      {recent && earlier ? (
+        <p className="mt-1">
+          The {plural(earlier.sample, "task", "tasks")} before: {trendLine(earlier)}.
+        </p>
+      ) : null}
+      <details className="mt-3">
+        <summary className="min-h-11 cursor-pointer py-2 font-medium text-cobalt">The rubric</summary>
+        <ul className="list-disc pl-6 text-sm">
+          {RUBRIC_DIMENSIONS.map((d) => (
+            <li key={d}>{RUBRIC_LABELS[d]}</li>
+          ))}
+        </ul>
+      </details>
+      <p className="mt-2 text-sm text-mist">Scored by rule from what you wrote: it measures form, not whether the Chinese is correct.</p>
+    </Section>
   );
 }
 
