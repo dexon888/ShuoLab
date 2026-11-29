@@ -120,5 +120,7 @@ export const progressSummarySchema = z.object({
   meaningfulDays: z.object({ count, dates: z.array(z.string()) }).default({ count: 0, dates: [] }),
   /** Minutes of story reading and listening outside the sessions (SPEC §5.10). */
   inputMinutes: z.number().nonnegative().default(0),
+  /** Listening and reading logged from outside the app in the window (FR-042). */
+  outsideMinutes: z.number().nonnegative().default(0),
 });
 export type ProgressSummary = z.infer<typeof progressSummarySchema>;

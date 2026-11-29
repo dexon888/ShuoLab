@@ -108,7 +108,11 @@ export function DashboardPage() {
           <Link to="/fluency" className="font-medium text-cobalt underline">
             talk for a minute
           </Link>{" "}
-          about it or about your day.
+          about it or about your day. Reading or watching something real?{" "}
+          <Link to="/bridge" className="font-medium text-cobalt underline">
+            Check how much you know
+          </Link>{" "}
+          and log the time.
         </p>
       </Section>
 

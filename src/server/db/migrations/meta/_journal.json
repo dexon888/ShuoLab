@@ -134,6 +134,13 @@
       "when": 1795908684314,
       "tag": "0018_fluency_attempts",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1795910666026,
+      "tag": "0019_bridge",
+      "breakpoints": true
     }
   ]
 }

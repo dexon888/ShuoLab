@@ -38,6 +38,7 @@ function card(n: number, over: Partial<ReviewCard> = {}): ReviewCard {
       example: null,
       words: [],
       unverified: false,
+      context: null,
     },
     state: "new",
     dueAt: later(-5),

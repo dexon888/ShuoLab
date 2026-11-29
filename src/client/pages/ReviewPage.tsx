@@ -256,6 +256,14 @@ export function CardView({ card, onDone, onSkip }: { card: ReviewCard; onDone: (
           ) : (
             <p className="mt-1 text-mist">No English definition is imported for this word. Judge by whether you knew its meaning.</p>
           )}
+          {card.item.context ? (
+            <p className="mt-2">
+              <span className="text-sm text-mist">Where you met it: </span>
+              <span lang="zh-Hans" className="text-lg">
+                {card.item.context}
+              </span>
+            </p>
+          ) : null}
           <p className="mt-2 text-sm">
             <Link to={`/curriculum/item/${encodeURIComponent(card.item.id)}`} className="font-medium text-cobalt underline">
               Open the entry

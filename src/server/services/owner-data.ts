@@ -37,6 +37,8 @@ const ORDER: Readonly<Record<OwnerTable, string>> = {
   stories: "created_at, id",
   pronunciation_attempts: "attempted_at, id",
   fluency_attempts: "attempted_at, id",
+  mined_sentences: "created_at, id",
+  input_log: "day, created_at, id",
   conversation_turns: "session_id, created_at, id",
   listening_exercises: "created_at, id",
   review_cards: "created_at, id",
@@ -215,6 +217,8 @@ export async function deleteAllOwnerData(d1: D1Database, now: Date = new Date())
     d1.prepare("DELETE FROM stories"),
     d1.prepare("DELETE FROM pronunciation_attempts"),
     d1.prepare("DELETE FROM fluency_attempts"),
+    d1.prepare("DELETE FROM mined_sentences"),
+    d1.prepare("DELETE FROM input_log"),
     d1.prepare("DELETE FROM owner_settings"),
     d1.prepare("DELETE FROM usage_events WHERE recorded_at < ?1").bind(start),
   ]);

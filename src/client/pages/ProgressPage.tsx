@@ -171,6 +171,12 @@ function Summary({ s }: { s: ProgressSummary }) {
             Stories
           </Link>
         </p>
+        <p className="mb-2">
+          <span className="font-semibold tabular-nums">{Math.round(s.outsideMinutes)}</span> minutes of listening and reading outside the app, as you logged them.{" "}
+          <Link to="/bridge" className="font-medium text-cobalt underline">
+            Real Mandarin
+          </Link>
+        </p>
         <ul className="space-y-1">
           {s.skillBalance.map((b) => (
             <li key={b.skill}>

@@ -26,6 +26,7 @@ import { monthlyUsageResponseSchema, turnResponseSchema, type SourceMode } from 
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from "../lib/api";
 import { pronunciationSummarySchema, type PronunciationAttemptRequest } from "../../shared/pronunciation";
 import { fluencyAttemptSchema, fluencySummarySchema, type FluencyAttemptRequest } from "../../shared/fluency";
+import { analysisSchema, inputEntrySchema, inputLogResponseSchema, minedListSchema, mineResponseSchema, type InputLogRequest } from "../../shared/bridge";
 
 export function useMe() {
   return useQuery({ queryKey: ["me"], queryFn: () => apiGet("/me", meResponseSchema) });
@@ -560,5 +561,51 @@ export function useRecordFluency() {
   return useMutation({
     mutationFn: (body: FluencyAttemptRequest) => apiPost("/fluency/attempts", body, z.object({ attempt: fluencyAttemptSchema })),
     onSuccess: () => void client.invalidateQueries({ queryKey: ["fluency"] }),
+  });
+}
+
+/** Checks a pasted text; nothing is stored (FR-042). */
+export function useAnalyseText() {
+  return useMutation({ mutationFn: (text: string) => apiPost("/bridge/analyse", { text }, analysisSchema) });
+}
+
+export function useMined() {
+  return useQuery({ queryKey: ["bridge", "mined"], queryFn: () => apiGet("/bridge/mined", minedListSchema) });
+}
+
+export function useMine() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { itemId: string; sentence: string; source: string }) => apiPost("/bridge/mined", body, mineResponseSchema),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ["bridge", "mined"] });
+      void client.invalidateQueries({ queryKey: ["reviews"] });
+    },
+  });
+}
+
+export function useInputLog() {
+  return useQuery({ queryKey: ["bridge", "input"], queryFn: () => apiGet("/bridge/input", inputLogResponseSchema) });
+}
+
+export function useLogInput() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: InputLogRequest) => apiPost("/bridge/input", body, z.object({ entry: inputEntrySchema })),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ["bridge", "input"] });
+      void client.invalidateQueries({ queryKey: ["progress"] });
+    },
+  });
+}
+
+export function useDeleteInput() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => apiDelete(`/bridge/input/${encodeURIComponent(id)}`, undefined, z.object({ deleted: z.literal(true) })),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ["bridge", "input"] });
+      void client.invalidateQueries({ queryKey: ["progress"] });
+    },
   });
 }
